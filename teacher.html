@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ครู · ระบบทัศนศึกษา 2569</title>
+<script src="config.js"></script>
+<script src="gsr.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#1e7b4f;--g2:#e6f3ec;--r:#c0392b;--r2:#fdecea;--bg:#f3f6f4;--line:#d9e2dc;--ink:#14221a;--mut:#5d6f63;--y:#fff3cd;--yi:#7a5a00}
+*{box-sizing:border-box;min-width:0}
+.ac{position:relative}.acl{position:absolute;left:0;right:0;top:100%;z-index:20;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.12);max-height:280px;overflow:auto;margin-top:2px}
+.acl div{padding:11px 14px;border-bottom:1px solid #eef2ef;cursor:pointer;font-size:17px}.acl div:last-child{border-bottom:0}.acl div:active,.acl div.on{background:var(--g2)}.acl .none{color:var(--mut);cursor:default}
+body{margin:0;font:16px/1.5 Sarabun,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--g);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:18px;flex:1;line-height:1.2}
+header small{display:block;font-weight:400;opacity:.9;font-size:13px}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 110px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+h2{margin:0 0 8px;font-size:19px;color:var(--g)}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input,select{width:100%;padding:11px 12px;border:1px solid #c7d3cb;border-radius:10px;font:inherit;font-size:16px;background:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:11px;border:0;background:var(--g);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.btn.w{width:100%;margin-top:14px}
+.btn.sec{background:#fff;color:var(--g);border:1.5px solid var(--g)}
+.btn.red{background:#fff;color:var(--r);border:1.5px solid var(--r)}
+.btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);min-height:36px;font-weight:600}
+.btn:disabled{opacity:.45}
+.hint{color:var(--mut);font-size:14px}
+.err{color:var(--r);font-size:15px;margin-top:8px;min-height:1em}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font:inherit;font-size:15px;cursor:pointer}
+.chip.on{background:var(--g);color:#fff;border-color:var(--g)}
+.tot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.tot div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.tot b{display:block;font-size:22px;line-height:1.1}
+.tot span{font-size:13px;color:var(--mut)}
+.room{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.room .nm{font-weight:800;font-size:18px}
+.room .nm small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.bar{display:flex;height:8px;border-radius:6px;overflow:hidden;background:#e5ebe7;margin:4px 0}
+.bar i{display:block}.bar .o{background:var(--g)}.bar .x{background:var(--r)}
+.cnt{font-size:13px;color:var(--mut)}
+.st{font-size:12.5px;padding:3px 9px;border-radius:999px;white-space:nowrap;font-weight:600}
+.st.n{background:#eef1ef;color:var(--mut)}.st.s{background:var(--y);color:var(--yi)}.st.r{background:var(--g2);color:var(--g)}
+.mine{color:var(--g);font-size:12px;font-weight:700}
+.stu{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #eef2ef}
+.stu:last-child{border:0}
+.stu .no{color:var(--mut);text-align:right}
+.seg{display:flex;gap:6px}
+.seg button{min-height:38px;padding:0 10px;border-radius:9px;border:1.5px solid #c7d3cb;background:#fff;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.seg .a.on{background:var(--g);border-color:var(--g);color:#fff}
+.seg .b.on{background:var(--r);border-color:var(--r);color:#fff}
+.stu.dirty{background:#fffbea}
+.save{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:none;z-index:6}
+.save .in{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.save.on{display:block}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+#modal .box{background:#fff;border-radius:14px;padding:18px;max-width:420px;width:100%}
+.swr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}.swr .btn{min-height:36px;min-width:104px}.swr .on{background:var(--g);color:#fff}
+.ntc{text-align:left;max-height:60vh;overflow:auto}.ntc b{display:block;margin:2px 0 8px}.ntc p{margin:0 0 8px;line-height:1.5}.ntc .td{background:#fff4e5;border-radius:8px;padding:6px 10px;font-size:14px}
+#busy{position:fixed;inset:0;background:rgba(255,255,255,.6);display:none;align-items:center;justify-content:center;z-index:8;font-weight:700;color:var(--g)}
+details summary{cursor:pointer;color:var(--g);font-weight:600}
+.hide{display:none!important}
+.mode{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:5px;margin-bottom:10px}
+.mode button{min-height:40px;border:0;border-radius:9px;background:transparent;font:inherit;font-size:13.5px;line-height:1.25;padding:2px;font-weight:700;color:var(--mut);cursor:pointer}
+.mode button.on{background:var(--g);color:#fff}
+.bar .l{background:#2f6fb0}
+.warn{color:var(--r);font-weight:700}
+.line{display:flex;gap:8px;margin:0 0 12px}.line .btn{flex:1;background:#06c755}
+.lg{font-size:13px;padding:3px 9px;border-radius:999px;white-space:nowrap}.lg.y{background:#e3eefa;color:#2f6fb0;font-weight:700}.lg.n{background:#eef1ef;color:var(--mut)}
+textarea#gNote{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:4px}
+.step{font-size:12px;color:var(--g);font-weight:700;letter-spacing:.2px}
+textarea.cp{width:100%;min-height:220px;font:13px/1.4 monospace;padding:8px;border:1px solid var(--line);border-radius:8px}
+.seg .a.full{opacity:.4;text-decoration:line-through}
+.seg .c.on{background:#b26a00;border-color:#b26a00;color:#fff}
+.unit{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
+.qs{margin:8px 0;padding:8px 0;border-bottom:1px solid #eef2ef}.qs .sc{display:flex;gap:6px;margin-top:6px}.qs .sc button{flex:1;min-height:40px;border:1.5px solid #c7d3cb;border-radius:9px;background:#fff;font:inherit;font-weight:700}.qs .sc button.on{background:var(--g);border-color:var(--g);color:#fff}
+.lg.o{background:#fff4e5;color:#b26a00;font-weight:700}
+.mode button.off{opacity:.6}
+.mode button.off::after{content:"\A(ปิดแล้ว)";white-space:pre;font-size:11px;font-weight:400}
+.rph{margin:8px 0}
+.rph img{display:block;width:100%;max-height:420px;object-fit:contain;background:#eef3ef;border-radius:10px}
+#mYes:disabled{opacity:.45;cursor:not-allowed}
+</style>
+</head>
+<body>
+<header><h1 id="ttl"><a href="./" style="color:#fff;text-decoration:none">ระบบทัศนศึกษา · ครู</a><small id="sub">ใบขออนุญาตผู้ปกครอง · บันทึกการเข้าร่วมกิจกรรม</small></h1>
+  <a class="btn ghost" href="./" style="text-decoration:none;white-space:nowrap">⌂ หน้าแรก</a><button class="btn ghost hide" id="outBtn">ออก</button></header>
+<div class="wrap">
+  <!-- เข้าระบบ -->
+  <div id="vLogin" class="card hide">
+    <h2>เข้าระบบสำหรับครู</h2>
+    <label>ชื่อ-สกุล</label>
+    <div class="ac"><input id="lName" placeholder="พิมพ์ชื่อ 2–3 ตัวอักษร แล้วแตะเลือก" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <div id="tlist" class="acl hide"></div></div>
+    <label>รหัสผ่าน</label>
+    <input id="lId" type="password" autocomplete="current-password">
+    <div id="lSet" class="hide"><label>ยืนยันรหัสผ่านอีกครั้ง</label><input id="lId2" type="password" autocomplete="new-password">
+      <div class="hint" style="color:var(--g);font-weight:600">เข้าระบบครั้งแรก: ตั้งรหัสผ่านเองได้ตามใจ อย่างน้อย 6 ตัวอักษร แล้วพิมพ์ซ้ำอีกครั้ง</div></div>
+    <div class="hint" id="lHint">ครั้งแรกระบบจะให้ตั้งรหัสผ่านเอง (ไม่ใช้ข้อมูลส่วนตัว) · ลืมรหัส ติดต่อหัวหน้ากิจกรรมให้รีเซ็ต</div>
+    <div class="err" id="lErr"></div>
+    <button class="btn w" id="lBtn">เข้าระบบ</button>
+  </div>
+
+  <!-- หน้าหลัก -->
+  <div id="vHome" class="hide">
+    <div class="card" style="padding:12px 16px"><b id="hName"></b><div class="hint" id="hRole"></div><div class="hint" id="hDue"></div>
+      <details style="margin-top:6px"><summary class="hint">เปลี่ยนรหัสผ่าน</summary>
+        <input id="pOld" type="password" placeholder="รหัสผ่านเดิม" style="margin-top:6px"><input id="pNew" type="password" placeholder="รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)" style="margin-top:6px"><input id="pNew2" type="password" placeholder="พิมพ์รหัสผ่านใหม่อีกครั้ง" style="margin-top:6px">
+        <button class="btn sec" id="pBtn" style="margin-top:8px">บันทึกรหัสผ่านใหม่</button></details>
+      <div id="swBox" class="hide" style="margin-top:10px;border-top:1px solid #e3ebe6;padding-top:10px"><div class="hint" style="font-weight:700">⚙️ เปิด/ปิดการบันทึก (เฉพาะหัวหน้ากิจกรรม)</div>
+        <div class="swr"><span>① ยืนยันรายชื่อผู้ไป</span><button class="btn sec" data-sw="go"></button></div>
+        <div class="swr"><span>② ใบขออนุญาตผู้ปกครอง</span><button class="btn sec" data-sw="consent"></button></div>
+        <div class="swr"><span>③ เช็กชื่อขึ้นรถ</span><button class="btn sec" data-sw="check"></button></div>
+        <div class="swr"><span>④ รายงานครู (รูป+แบบประเมิน)</span><button class="btn sec" data-sw="report"></button></div>
+        <div class="swr"><span>⑤ นักเรียนส่งบันทึกกิจกรรม</span><button class="btn sec" data-sw="log"></button></div>
+        <div class="swr"><span>⑤ งานศึกษาค้นคว้าออนไลน์</span><button class="btn sec" data-sw="online"></button></div>
+        <div class="hint">เลือกคันรถปิดเองตามกำหนด · ③ ④ ทำได้ตั้งแต่วันเดินทางของห้อง</div></div>
+      <details id="rsBox" class="hide" style="margin-top:6px"><summary class="hint">🔑 รีเซ็ตรหัสผ่านครู (ลืมรหัส)</summary>
+        <div class="hint" style="margin-top:6px">ข้อมูลที่ครูคนนั้นบันทึกไว้ไม่หาย · เข้าระบบครั้งถัดไปจะให้ตั้งรหัสใหม่</div>
+        <div class="ac"><input id="rsName" placeholder="พิมพ์ชื่อครู" autocomplete="off" style="margin-top:6px"><div class="acl hide" id="rsList"></div></div>
+        <div class="hint" id="rsInfo" style="margin-top:6px"></div>
+        <button class="btn sec" id="rsBtn" style="margin-top:8px" disabled>รีเซ็ตรหัสผ่าน</button></details></div>
+    <div class="card hide" id="svHome"></div>
+    <div class="mode" id="mode"><button data-m="g" class="on">ผู้ไป</button><button data-m="c">ใบอนุญาต</button><button data-m="k">เช็กชื่อ</button><button data-m="r">รายงานครู</button><button data-m="l">ติดตาม</button></div>
+    <div class="chips" id="chips"></div>
+    <div class="tot" id="tot"></div>
+    <div class="line"><button class="btn" id="cpHome">📋 คัดลอกข้อความติดตามไป LINE</button></div>
+    <div id="rooms"></div>
+  </div>
+
+  <!-- ห้อง -->
+  <div id="vRoom" class="hide">
+    <button class="btn sec" id="backBtn" style="margin-bottom:10px">← กลับ</button>
+    <div class="mode" id="rMode"><button data-m="g">①<br>ผู้ไป/คันรถ</button><button data-m="c">②<br>ใบอนุญาต</button><button data-m="k">③<br>เช็กชื่อ</button><button data-m="r">④<br>รายงานครู</button><button data-m="l">⑤<br>ติดตาม</button></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap">
+        <div><h2 id="rTitle" style="margin:0"></h2><div class="hint" id="rDate"></div></div>
+        <span class="st" id="rSt"></span>
+      </div>
+      <div class="bar" id="rBar" style="height:10px;margin-top:10px"></div>
+      <div class="cnt" id="rCnt"></div>
+      <div class="acts" id="rActs"></div>
+      <div class="hint" id="rLock" style="margin-top:8px"></div>
+      <div class="line" style="margin:10px 0 0"><button class="btn" id="cpRoom">📋 คัดลอกข้อความติดตามไป LINE</button></div>
+    </div>
+    <div class="card hide" id="goCard">
+      <div class="step">ขั้นที่ 1</div><b>สรุปรายชื่อผู้ไป</b>
+      <div class="hint" id="gHint"></div>
+      <div class="cnt" id="gCnt" style="margin:6px 0"></div>
+      <button class="btn sec hide" id="gOpen" style="min-height:36px;font-size:14px">ดู / แก้รายชื่อผู้ไป</button>
+      <div id="gList"></div>
+      <div id="gNoteBox" class="hide" style="margin-top:10px"><label>หมายเหตุ (จำเป็น เมื่อยอดไปไม่ตรงยอดแจ้งไปจากคิวรถ)</label><textarea id="gNote" rows="2" placeholder="เช่น ป่วย 1 คน · ย้ายโรงเรียน 1 คน"></textarea></div>
+      <div class="err" id="gErr"></div>
+      <button class="btn w" id="gBtn" style="margin-top:10px">ยืนยันรายชื่อผู้ไป</button>
+    </div>
+    <div class="card hide" id="splitCard">
+      <div class="step">ขั้นที่ 2</div><b>เลือกคันรถ (ห้องนี้แยกหลายคัน)</b>
+      <div class="hint" id="spHint"></div>
+      <div class="cnt" id="spCnt" style="margin:6px 0"></div>
+      <div class="line" id="spLinkW" style="margin:6px 0 10px"><button class="btn" id="spLink">📋 คัดลอกลิงก์ให้นักเรียนเลือกคันเอง</button></div>
+      <div id="spList"></div>
+      <div class="acts" id="spActs"><button class="btn sec" id="spUndo">ยกเลิก</button><button class="btn" id="spSave">บันทึกการแบ่งคัน</button></div>
+    </div>
+    <div class="card hide" id="chkCard"><div class="step">ขั้นที่ 3</div><b>เช็กชื่อขึ้นรถ</b><div class="hint" id="chkHint"></div><div id="chkList"></div></div>
+    <div class="card hide" id="repCard"><div class="step">ขั้นที่ 4</div><b>รายงานครู: รูปรวมนักเรียนกับครูที่ปรึกษา + แบบประเมิน</b><div class="hint" id="repHint"></div><div id="repList"></div><div id="repSurvey"></div></div>
+    <div class="card hide" id="logCard"><div class="step">ขั้นที่ 5</div><b>ติดตามการส่งงานของนักเรียน</b><div class="hint" id="logHint"></div><div id="logList"></div></div>
+    <div class="card" id="cCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <b>รายชื่อนักเรียน</b><div class="hint" id="paperHint" style="flex-basis:100%;order:3">📄 ใบขออนุญาตผู้ปกครองตัวจริง ครูที่ปรึกษารวบรวมส่งหัวหน้าระดับ · หัวหน้าระดับรวบรวมส่งหัวหน้ากิจกรรม</div>
+        <button class="btn sec" id="allOk" style="min-height:36px;font-size:14px">คนที่ยังว่าง → อนุญาตทั้งหมด</button>
+      </div>
+      <div class="hint">แตะ “อนุญาต” หรือ “ไม่อนุญาต” ตามกระดาษ แตะซ้ำเพื่อยกเลิก แล้วกดบันทึกด้านล่าง</div>
+      <div id="list"></div>
+    </div>
+    <div class="card" id="addCard">
+      <details><summary>+ เพิ่มนักเรียนที่ไม่มีในรายชื่อ</summary>
+        <label>เลขประจำตัว</label><input id="aId" inputmode="numeric" maxlength="10">
+        <label>ชื่อ-สกุล</label><input id="aName" placeholder="เช่น นายสมชาย ใจดี">
+        <label>เลขที่</label><input id="aNo" type="number" min="1" max="70">
+        <label>ผลหนังสือ</label><select id="aRes"><option value="">ยังไม่ได้รับ</option><option>อนุญาต</option><option>ไม่อนุญาต</option></select>
+        <div class="err" id="aErr"></div>
+        <button class="btn w" id="aBtn">เพิ่ม</button>
+      </details>
+    </div>
+  </div>
+</div>
+<div class="save" id="saveBar"><div class="in"><span id="dirtyTxt" style="flex:1"></span><button class="btn sec" id="undoBtn">ยกเลิก</button><button class="btn" id="saveBtn">บันทึก</button></div></div>
+<div id="modal"><div class="box"><div id="mTxt" style="margin-bottom:14px"></div><div class="acts" style="justify-content:flex-end"><button class="btn sec" id="mNo">ยกเลิก</button><button class="btn" id="mYes">ยืนยัน</button></div></div></div>
+<div id="busy">กำลังทำงาน...</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST = { NONE:'ยังไม่ส่ง', SENT:'ครูที่ปรึกษาส่งแล้ว', RECV:'หัวหน้าระดับรับแล้ว' };
+const WD = { '14':'จันทร์ 14', '15':'อังคาร 15', '17':'พฤหัสบดี 17', '18':'ศุกร์ 18', '21':'จันทร์ 21' };
+let TOKEN = null, HOME = null, ROOM = null, FILTER = null, EDIT = {}, MODE = 'g', SPLIT = {}, GEDIT = {}, GOPEN = false;
+const store = { get(){ try { return localStorage.getItem('tsk_tok'); } catch(e){ return null; } },
+  set(v){ try { v ? localStorage.setItem('tsk_tok', v) : localStorage.removeItem('tsk_tok'); } catch(e){} } };
+
+function call(fn, args, ok, quiet) {   // quiet = โหลดเบื้องหลัง ไม่บังหน้าจอ
+  if (!quiet) $('busy').style.display = 'flex';
+  google.script.run.withSuccessHandler(r => { $('busy').style.display = 'none';
+      try { ok(r); } catch (err) { console.error(err); if (['vLogin', 'vHome', 'vRoom'].every(x => $(x).classList.contains('hide'))) show('vHome'); ask('หน้าเว็บแสดงผลไม่สำเร็จ: ' + esc(err.message) + '<br><span class="hint">ลองรีเฟรชหน้า ถ้ายังไม่ได้ แจ้งหัวหน้ากิจกรรม</span>', null); } })
+    .withFailureHandler(e => {
+      $('busy').style.display = 'none';
+      if (String(e.message).indexOf('SESSION') >= 0) { store.set(null); TOKEN = null; showLogin('หมดเวลาการใช้งาน กรุณาเข้าระบบใหม่'); return; }
+      if (['vLogin', 'vHome', 'vRoom'].every(x => $(x).classList.contains('hide'))) { showLogin('โหลดข้อมูลไม่สำเร็จ: ' + e.message); return; }
+      ask(esc(e.message), null);
+    })[fn].apply(null, args);
+}
+function show(v) { ['vLogin','vHome','vRoom'].forEach(x => $(x).classList.toggle('hide', x !== v)); $('outBtn').classList.toggle('hide', v === 'vLogin'); window.scrollTo(0, 0); }
+function ask(html, yes) {
+  $('mTxt').innerHTML = html; $('modal').style.display = 'flex'; $('mYes').disabled = false;
+  $('mNo').classList.toggle('hide', !yes); $('mYes').textContent = yes ? 'ยืนยัน' : 'ตกลง';
+  $('mYes').onclick = () => { $('modal').style.display = 'none'; if (yes) yes(); };
+  $('mNo').onclick = () => { $('modal').style.display = 'none'; };
+}
+function stCls(s) { return s && s !== ST.NONE ? 'r' : 'n'; }
+function stTxt(s) { return s && s !== ST.NONE ? 'บันทึกครบแล้ว' : 'ยังบันทึกไม่ครบ'; }
+function bar(ok, no, n) { const p = x => n ? (x / n * 100) : 0; return `<i class="o" style="width:${p(ok)}%"></i><i class="x" style="width:${p(no)}%"></i>`; }
+
+/* ---------- login ---------- */
+function showLogin(msg) {
+  show('vLogin'); $('lErr').textContent = msg || '';
+  call('getLoginInfo', [], info => {
+    TNAMES = info.teachers || []; acShow();
+    $('sub').textContent = info.title || '';
+  });
+}
+let SETTING = false, TNAMES = [];
+/* ค้นชื่อครู: ไม่ต้องพิมพ์คำนำหน้า พิมพ์ส่วนไหนของชื่อหรือนามสกุลก็ได้ (ใช้แทน datalist ที่มือถือบางรุ่น/LINE ไม่แสดง) */
+const PRE = /^(นางสาว|นาง|นาย|ว่าที่\s*ร\.?\s*[ตทอ]\.?\s*|ดร\.|mr\.?|mrs\.?|ms\.?|miss)\s*/i;
+const norm = x => String(x || '').toLowerCase().replace(/\s+/g, '');
+function acMatch(q) {
+  const k = norm(String(q).trim().replace(PRE, '')); if (!k) return [];
+  return TNAMES.filter(n => norm(n).indexOf(k) >= 0 || norm(n.replace(PRE, '')).indexOf(k) >= 0)
+    .sort((a, b) => (norm(b.replace(PRE, '')).indexOf(k) === 0) - (norm(a.replace(PRE, '')).indexOf(k) === 0)).slice(0, 8);
+}
+function acShow() {
+  const q = $('lName').value, box = $('tlist');
+  if (!q.trim() || TNAMES.indexOf(q.trim()) >= 0) { box.classList.add('hide'); return; }
+  const m = acMatch(q);
+  box.innerHTML = m.length ? m.map(n => `<div data-n="${esc(n)}">${esc(n)}</div>`).join('') : '<div class="none">ไม่พบชื่อ ลองพิมพ์ชื่อจริงหรือนามสกุลบางส่วน</div>';
+  box.classList.remove('hide');
+}
+$('lName').addEventListener('input', () => { SETTING = false; $('lSet').classList.add('hide'); $('lBtn').textContent = 'เข้าระบบ'; acShow(); });
+$('lName').addEventListener('focus', acShow);
+$('tlist').addEventListener('mousedown', e => e.preventDefault());
+$('tlist').addEventListener('click', e => { const d = e.target.closest('[data-n]'); if (!d) return; $('lName').value = d.dataset.n; $('tlist').classList.add('hide'); $('lErr').textContent = ''; $('lId').focus(); });
+$('lName').addEventListener('blur', () => setTimeout(() => $('tlist').classList.add('hide'), 200));
+$('lBtn').onclick = () => {
+  let n = $('lName').value.trim(); const pw = $('lId').value;
+  if (n && TNAMES.length && TNAMES.indexOf(n) < 0) { const m = acMatch(n); if (m.length === 1) { n = m[0]; $('lName').value = n; } else { $('lErr').textContent = m.length ? 'มีหลายชื่อที่ตรง แตะเลือกชื่อของตัวเองจากรายการ' : 'ไม่พบชื่อนี้ในรายชื่อครู'; acShow(); return; } }
+  if (!n) { $('lErr').textContent = 'พิมพ์ชื่อแล้วแตะเลือกจากรายการ'; return; }
+  if (pw.length < 6) { $('lErr').textContent = 'รหัสผ่านอย่างน้อย 6 ตัวอักษร'; return; }
+  $('lErr').textContent = '';
+  const args = SETTING ? [n, pw, $('lId2').value] : [n, pw];
+  google.script.run.withSuccessHandler(r => {
+    if (r.needSet) { SETTING = true; $('lSet').classList.remove('hide'); $('lBtn').textContent = 'ตั้งรหัสผ่านและเข้าระบบ'; $('lId2').focus(); return; }
+    TOKEN = r.token; store.set(TOKEN); $('lId').value = ''; $('lId2').value = ''; SETTING = false; $('lSet').classList.add('hide'); $('lBtn').textContent = 'เข้าระบบ';
+    if (r.first) ask('ตั้งรหัสผ่านเรียบร้อย<br>ครั้งต่อไปใช้รหัสนี้เข้าระบบ', null);
+    loadHome(true);
+  }).withFailureHandler(e => { $('lErr').textContent = e.message; }).login.apply(null, args);
+};
+$('lId').addEventListener('keydown', e => { if (e.key === 'Enter') $('lBtn').click(); });
+function swShow(sw) { document.querySelectorAll('#swBox [data-sw]').forEach(b => { const on = !!sw[b.dataset.sw]; b.textContent = on ? '🟢 เปิดอยู่' : '⚪ ปิดอยู่'; b.classList.toggle('on', on); b.dataset.on = on ? '1' : ''; }); }
+$('swBox').onclick = e => { const b = e.target.closest('[data-sw]'); if (!b) return; const on = !b.dataset.on, nm = { go: 'การแก้รายชื่อผู้ไป', consent: 'การบันทึกใบขออนุญาตผู้ปกครอง', check: 'การเช็กชื่อขึ้นรถ', report: 'การรายงานของครู (รูป+แบบประเมิน)', log: 'การส่งบันทึกกิจกรรมของนักเรียน', online: 'งานศึกษาค้นคว้าออนไลน์' }[b.dataset.sw];
+  ask(`${on ? 'เปิด' : 'ปิด'}${nm} ?<br><span class="hint">${on ? 'ครู/นักเรียนบันทึกได้ทันที' : 'ข้อมูลที่บันทึกไว้ไม่หาย · ระหว่างปิดดูได้อย่างเดียว'}</span>`, () =>
+    call('setSwitch', [TOKEN, b.dataset.sw, on], sw => { if (HOME) HOME.sw = sw; swShow(sw); })); };
+let PWL = null;
+function rsPick(n) { const t = (PWL || []).find(x => x.name === n); $('rsName').value = n; $('rsList').classList.add('hide');
+  $('rsInfo').innerHTML = t ? `<b>${esc(t.name)}</b> · ${esc(t.role || '-')}<br>${t.set ? 'ตั้งรหัสแล้ว ' + esc(t.at || '') : '⚪ ยังไม่เคยตั้งรหัส (ไม่ต้องรีเซ็ต)'}` : '';
+  $('rsBtn').disabled = !(t && t.set); }
+function rsShow() { const q = norm(String($('rsName').value).trim().replace(PRE, '')), box = $('rsList');
+  if (!PWL || !q) { box.classList.add('hide'); return; }
+  const m = PWL.filter(t => norm(t.name).indexOf(q) >= 0 || norm(t.name.replace(PRE, '')).indexOf(q) >= 0).slice(0, 8);
+  box.innerHTML = m.length ? m.map(t => `<div data-n="${esc(t.name)}">${esc(t.name)} <span class="hint">${t.set ? '· ตั้งรหัสแล้ว' : '· ยังไม่ตั้ง'}</span></div>`).join('') : '<div class="none">ไม่พบชื่อ</div>';
+  box.classList.remove('hide'); }
+$('rsBox').addEventListener('toggle', () => { if ($('rsBox').open && !PWL) call('getPwList', [TOKEN], l => { PWL = l; rsShow(); }); });
+$('rsName').addEventListener('input', () => { $('rsBtn').disabled = true; $('rsInfo').textContent = ''; rsShow(); });
+$('rsList').addEventListener('mousedown', e => e.preventDefault());
+$('rsList').addEventListener('click', e => { const d = e.target.closest('[data-n]'); if (d) rsPick(d.dataset.n); });
+$('rsBtn').onclick = () => { const n = $('rsName').value.trim();
+  ask(`รีเซ็ตรหัสผ่านของ <b>${esc(n)}</b> ?<br><span class="hint">ข้อมูลที่บันทึกไว้ไม่หาย · ถ้าค้างหน้าระบบไว้จะถูกออกจากระบบ · เข้าครั้งถัดไปให้ตั้งรหัสใหม่</span>`, () =>
+    call('resetTeacherPw', [TOKEN, n], l => { PWL = l; rsPick(n); ask(`✅ รีเซ็ตรหัสผ่านของ ${esc(n)} แล้ว<br>แจ้งครูให้เข้าระบบแล้วตั้งรหัสใหม่ได้เลย`, null); })); };
+$('pBtn').onclick = () => call('changePassword', [TOKEN, $('pOld').value, $('pNew').value, $('pNew2').value], () => { ['pOld','pNew','pNew2'].forEach(x => $(x).value = ''); ask('เปลี่ยนรหัสผ่านแล้ว', null); });
+$('outBtn').onclick = () => { if (TOKEN) google.script.run.logout(TOKEN); store.set(null); TOKEN = null; showLogin(''); };
+
+/* ---------- home ---------- */
+function loadHome(auto, quiet) { call('getHome', [TOKEN, !!auto], h => { HOME = h; if (!quiet) renderHome(); else if (!$('vHome').classList.contains('hide')) { const y = window.scrollY; renderHome(); window.scrollTo(0, y); }
+  const me = h.me, mine = h.rooms.filter(r => r.mine);
+  const one = auto && mine.length === 1 && !me.heads.length && !me.admin && !me.viewAll;
+  const nt = h.notices || { all: [], todo: [] };
+  if (auto && (nt.all.length || nt.todo.length)) {
+    ask('<div class="ntc"><b>📢 แจ้งเตือน</b>' + nt.all.map(t => '<p>' + esc(t) + '</p>').join('')
+      + (nt.todo.length ? '<b>งานที่ยังค้าง</b>' + nt.todo.map(t => '<p class="td">' + esc(t) + '</p>').join('') : '') + '</div>', null);
+    $('mYes').textContent = 'รับทราบ';
+    $('mYes').onclick = () => { $('modal').style.display = 'none'; if (one) openRoom(mine[0].room, h.first); };
+  } else if (one) openRoom(mine[0].room, h.first); }, quiet); }
+function renderHome() {
+  const h = HOME, me = h.me;
+  $('hName').textContent = me.name;
+  $('hRole').textContent = me.roleText || '';
+  $('rsBox').classList.toggle('hide', !me.admin); $('swBox').classList.toggle('hide', !me.admin); if (me.admin) swShow(h.sw || {});
+  show('vHome');
+  renderSvHome();
+  tabsShow('mode', h.sw); MODE = fitMode(MODE, h.sw);
+  if (!MODE) { $('hDue').textContent = ''; $('tot').innerHTML = ''; $('list').innerHTML = '<div class="card hint">ขณะนี้ยังไม่มีขั้นตอนที่เปิดให้ทำ หัวหน้ากิจกรรมจะแจ้งเมื่อเปิด</div>'; MODE = 'g'; return; }
+  $('hDue').textContent = MODE === 'k' ? 'เช็กชื่อขึ้นรถ รายงานภายใน ' + (h.checkTime || '09.00') + ' น. ของวันเดินทาง' : MODE === 'r' ? 'ส่งรูปรวม 1 รูปต่อห้อง แล้วทำแบบประเมิน' : MODE === 'l' && h.onlineDue ? 'นักเรียนที่ไม่ได้ไป ส่งงานออนไลน์ภายใน ' + h.onlineDue : (MODE === 'g' ? 'ยืนยันรายชื่อผู้ไปภายใน ' + (h.goDue || '-') + ' · เลือกคันภายใน ' + (h.busDue || '-') : 'กำหนดผู้ปกครองส่งคืน: ' + (h.due || '-')) + (h.open ? '' : ' · ระบบปิดการบันทึกแล้ว');
+  const opts = [];
+  if (me.adv.length) opts.push({ k:'mine', t:'ห้องของฉัน' });
+  const grades = [...new Set(h.rooms.map(r => Number(r.room.split('/')[0])))];
+  grades.forEach(g => opts.push({ k:'g' + g, t:'ม.' + g }));
+  if (me.viewAll && grades.length > 1) opts.push({ k:'all', t:'ทั้งหมด' });
+  if (!FILTER || !opts.some(o => o.k === FILTER)) {
+    FILTER = me.viewAll && grades.length > 1 ? 'all' : me.heads.length ? 'g' + me.heads[0] : (opts[0] ? opts[0].k : 'all');
+  }
+  $('chips').innerHTML = opts.map(o => `<button class="chip${o.k === FILTER ? ' on' : ''}" data-k="${o.k}">${esc(o.t)}</button>`).join('');
+  const list = h.rooms.filter(r => FILTER === 'all' ? true : FILTER === 'mine' ? r.mine : r.room.split('/')[0] === FILTER.slice(1));
+  const n = list.reduce((s, r) => s + r.n, 0), ok = list.reduce((s, r) => s + r.ok, 0), no = list.reduce((s, r) => s + r.no, 0);
+  const recv = list.filter(r => r.status && r.status !== ST.NONE).length, rp = list.reduce((s, r) => s + r.tgt, 0), ls = list.reduce((s, r) => s + r.lsent, 0);
+  const trp = list.filter(r => r.traveled).reduce((s, r) => s + r.tgt, 0);
+  document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', b.dataset.m === MODE));
+  const bad = r => r.tgt && (r.ok > r.tgt || (r.blank === 0 && r.ok !== r.tgt));
+  if (MODE === 'g') {
+    const cf = list.filter(r => r.gconf), gn = cf.reduce((s, r) => s + r.gn, 0);
+    const spl = list.filter(r => r.split && r.gconf), spDone = spl.filter(r => r.split.chosen >= r.split.goers).length;
+    $('tot').innerHTML = `<div><b>${cf.length}/${list.length}</b><span>ห้องยืนยันรายชื่อแล้ว</span></div><div><b>${gn}</b><span>ไป (ห้องที่ยืนยันแล้ว)</span></div><div><b>${rp}</b><span>แจ้งไปจากคิวรถ</span></div><div><b>${spDone}/${list.filter(r => r.split).length}</b><span>ห้องแยกคัน เลือกครบ</span></div>`;
+    $('rooms').innerHTML = list.map(r => `<div class="room" data-room="${esc(r.room)}">
+      <div class="nm">ม.${esc(r.room)}<small>${esc(WD[r.date] || r.date)} ธ.ค.</small></div>
+      <div><div class="bar"><i class="o" style="width:${r.gconf && r.rep ? Math.min(100, r.gn / r.rep * 100) : 0}%"></i></div><div class="cnt">${r.gconf ? `ไป ${r.gn}/${r.rep} แจ้งไป${r.gnote ? ' <span class="warn">⚠️ มีหมายเหตุ</span>' : ''}` : `แจ้งไป ${r.rep} คน`}${r.split ? ` · แยก ${r.split.buses} คัน${r.gconf ? ` เลือกแล้ว ${r.split.chosen}/${r.split.goers}` : ''}` : ''} ${r.mine ? '<span class="mine">· ห้องของฉัน</span>' : ''}</div></div>
+      <span class="st ${r.gconf ? 'r' : 'n'}">${r.gconf ? 'ยืนยันแล้ว' : 'ยังไม่ยืนยัน'}</span></div>`).join('') || '<div class="card hint">ไม่มีห้องที่มีสิทธิ์ดู ติดต่อหัวหน้ากิจกรรม</div>';
+  } else if (MODE === 'k' || MODE === 'r') {
+    const us = []; list.forEach(r => ((r.trip || {}).units || []).forEach(u => us.push(Object.assign({ room: r.room, mine: r.mine }, u))));
+    const st = us.filter(u => u.started), done = st.filter(u => u.cby), ph = st.filter(u => u.photo);
+    const sm = list.reduce((a, r) => a.concat((r.trip || {}).surveyMissing || []), []);
+    $('tot').innerHTML = MODE === 'k'
+      ? `<div><b>${done.length}/${st.length}</b><span>ห้องเช็กชื่อแล้ว (ที่ถึงวันเดินทาง)</span></div><div><b>${done.reduce((a, u) => a + u.mo, 0)}</b><span>มาจริง</span></div><div><b>${done.reduce((a, u) => a + u.ab, 0)}</b><span>ขาด</span></div><div><b>${done.reduce((a, u) => a + u.la, 0)}</b><span>ลา</span></div>`
+      : `<div><b>${ph.length}/${st.length}</b><span>ห้องส่งรูปแล้ว</span></div><div><b>${sm.length}</b><span>ส่งรูปแล้ว ยังไม่ทำแบบประเมิน</span></div><div><b>${done.length}</b><span>ห้องเช็กชื่อแล้ว</span></div><div><b>${(h.survey || {}).done ? '✅' : '–'}</b><span>แบบประเมินของฉัน</span></div>`;
+    $('rooms').innerHTML = us.map(u => `<div class="room" data-room="${esc(u.room)}">
+      <div class="nm">ม.${esc(u.room)}<small>${esc(u.dayTh.replace(/ 2569$/, ''))}</small></div>
+      <div><div class="bar"><i class="o" style="width:${u.cby && u.n ? Math.min(100, u.mo / u.n * 100) : 0}%"></i></div><div class="cnt">${u.cby ? `มา ${u.mo}/${u.n} · ขาด ${u.ab} · ลา ${u.la}` : `ผู้ไป ${u.n} คน · ยังไม่เช็กชื่อ`}${MODE === 'r' ? (u.photo ? ' · 📷 ส่งรูปแล้ว' : ' · 📷 ยังไม่ส่งรูป') : ''} ${u.mine ? '<span class="mine">· ห้องของฉัน</span>' : ''}</div></div>
+      <span class="st ${!u.started ? 'n' : (MODE === 'k' ? u.cby : u.photo) ? 'r' : 's'}">${!u.started ? 'รอวันไป' : MODE === 'k' ? (u.cby ? 'เช็กแล้ว' : 'ยังไม่เช็ก') : (u.photo ? 'ส่งรูปแล้ว' : 'ยังไม่ส่ง')}</span></div>`).join('') || '<div class="card hint">ไม่มีห้องที่มีสิทธิ์ดู</div>';
+  } else if (MODE === 'c') {
+    $('tot').innerHTML = `<div><b>${ok}</b><span>อนุญาต (ยอดไป ${rp})</span></div><div><b>${no}</b><span>ไม่อนุญาต</span></div><div><b>${n - ok - no}</b><span>ยังไม่ได้รับ</span></div><div><b>${recv}/${list.length}</b><span>ห้องบันทึกครบ</span></div>`;
+    $('rooms').innerHTML = list.map(r => `<div class="room" data-room="${esc(r.room)}">
+      <div class="nm">ม.${esc(r.room)}<small>${esc(WD[r.date] || r.date)} ธ.ค.</small></div>
+      <div><div class="bar">${bar(r.ok, r.no, r.n)}</div><div class="cnt">อนุญาต ${r.ok}/${r.tgt} ${r.gconf ? 'ไป' : 'แจ้งไป'}${bad(r) ? ' <span class="warn">⚠️ ไม่ตรง</span>' : ''} · ไม่อนุญาต ${r.no} · ยังไม่ได้รับ ${r.blank}/${r.n} ${r.mine ? '<span class="mine">· ห้องของฉัน</span>' : ''}</div></div>
+      <span class="st ${stCls(r.status)}">${stTxt(r.status)}</span></div>`).join('') || '<div class="card hint">ไม่มีห้องที่มีสิทธิ์ดู ติดต่อหัวหน้ากิจกรรม</div>';
+  } else {
+    $('tot').innerHTML = `<div><b>${ls}</b><span>ส่งบันทึกแล้ว</span></div><div><b>${trp}</b><span>แจ้งไป (ห้องที่เดินทางแล้ว)</span></div><div><b>${Math.max(trp - ls, 0)}</b><span>ยังไม่ส่ง</span></div><div><b>${trp ? Math.round(ls / trp * 100) : 0}%</b><span>ส่งแล้ว</span></div>`;
+    $('rooms').innerHTML = list.map(r => `<div class="room" data-room="${esc(r.room)}">
+      <div class="nm">ม.${esc(r.room)}<small>ไป ${esc(WD[r.date] || r.date)} ธ.ค.</small></div>
+      <div><div class="bar"><i class="l" style="width:${r.tgt ? Math.min(100, r.lsent / r.tgt * 100) : 0}%"></i></div><div class="cnt">ส่งบันทึกแล้ว ${r.lsent}/${r.tgt} คน${r.trip && r.trip.online ? ` · ออนไลน์ ${r.trip.onlineSent}/${r.trip.online}` : ''} ${r.mine ? '<span class="mine">· ห้องของฉัน</span>' : ''}</div></div>
+      <span class="lg ${r.lsent ? 'y' : 'n'}">${r.traveled ? (r.tgt ? Math.round(r.lsent / r.tgt * 100) : 0) + '%' : 'รอวันไป'}</span></div>`).join('') || '<div class="card hint">ไม่มีห้องที่มีสิทธิ์ดู</div>';
+  }
+  show('vHome');
+}
+$('mode').onclick = e => { const b = e.target.closest('[data-m]'); if (b) { MODE = b.dataset.m; renderHome(); } };
+function copyText(scope) {
+  call('followText', [TOKEN, scope, { l: 'log', g: 'go', c: 'consent', k: 'check', r: 'report' }[MODE]], t => {
+    /* ข้อความมาจากเซิร์ฟเวอร์ (ไม่ใช่จังหวะที่ผู้ใช้กด) เบราว์เซอร์จึงไม่ยอมคัดลอกอัตโนมัติ → ให้กดปุ่มคัดลอก 1 ครั้ง */
+    ask('<textarea class="cp" id="cpT" readonly>' + esc(t) + '</textarea><button class="btn w" id="cpBtn" style="margin-top:8px">📋 คัดลอกข้อความ</button><div class="hint" id="cpMsg" style="margin-top:6px">กดปุ่มด้านบน แล้วนำไปวางใน LINE</div>', null);
+    $('mYes').textContent = 'ปิด';
+    $('cpBtn').onclick = () => {
+      const a = $('cpT'), ok = () => { $('cpBtn').textContent = '✅ คัดลอกแล้ว'; $('cpMsg').textContent = 'นำไปวางใน LINE ได้เลย'; };
+      a.focus(); a.select(); a.setSelectionRange(0, a.value.length);
+      let done = false; try { done = document.execCommand('copy'); } catch (e) {}
+      if (done) return ok();
+      try { navigator.clipboard.writeText(t).then(ok, () => { $('cpMsg').textContent = 'คัดลอกอัตโนมัติไม่ได้ในเครื่องนี้ · กดค้างที่ข้อความ แล้วเลือก "คัดลอก"'; }); }
+      catch (e) { $('cpMsg').textContent = 'กดค้างที่ข้อความ แล้วเลือก "คัดลอก"'; }
+    };
+  });
+}
+$('cpHome').onclick = () => copyText(FILTER === 'mine' ? 'mine' : FILTER === 'all' ? 'all' : 'g:' + FILTER.slice(1));
+$('cpRoom').onclick = () => copyText('r:' + ROOM.room);
+$('chips').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { FILTER = b.dataset.k; renderHome(); } };
+$('rooms').onclick = e => { const d = e.target.closest('[data-room]'); if (d) openRoom(d.dataset.room); };
+
+/* ---------- room ---------- */
+/* ขั้นต่อไปของห้อง: 1 ยืนยันผู้ไป -> 2 เลือกคัน (ห้องแยกคัน) -> ใบขออนุญาต -> หลังเดินทาง: บันทึกกิจกรรม */
+const M_ORDER = ['g', 'c', 'k', 'r', 'l'], M_SW = { g: 'go', c: 'consent', k: 'check', r: 'report' };
+function modeOn(m, sw) { sw = sw || {}; return m === 'l' ? !!(sw.log || sw.online) : !!sw[M_SW[m]]; }
+function canSee(m, sw) { return (HOME && HOME.me && HOME.me.viewAll) || modeOn(m, sw); }
+function fitMode(m, sw) { if (canSee(m, sw)) return m; const i = M_ORDER.indexOf(m); return M_ORDER.slice(i).concat(M_ORDER.slice(0, i)).find(x => canSee(x, sw)) || ''; }
+function tabsShow(id, sw) { document.querySelectorAll('#' + id + ' button').forEach(b => { const m = b.dataset.m; b.classList.toggle('hide', !canSee(m, sw)); b.classList.toggle('off', !modeOn(m, sw)); }); }
+function nextMode(r) { return fitMode(nextMode0(r), r.sw); }
+function nextMode0(r) {
+  const i = r.info || {};
+  if (!i.gconf) return 'g';
+  if (r.split && r.split.open && r.students.some(s => s.go === 'ไป' && !s.bus)) return 'g';
+  const t = r.trip || { units: [], survey: {} }, us = t.units.filter(u => u.started);
+  if (!us.length) return 'c';
+  if (us.some(u => !u.rep || !u.rep.cby)) return 'k';
+  if (us.some(u => !u.rep.photo) || (t.survey.required && !t.survey.done)) return 'r';
+  return 'l';
+}
+const STEP_NAME = { g: 'เลือกคันรถ (ขั้นที่ 2)', c: 'บันทึกใบขออนุญาตผู้ปกครอง', k: 'เช็กชื่อขึ้นรถ (ขั้นที่ 3)', r: 'ส่งรูปรวม + แบบประเมิน (ขั้นที่ 4)', l: 'ติดตามการส่งงานของนักเรียน (ขั้นที่ 5)' };
+function goNext(done) {
+  const m = nextMode(ROOM); MODE = m; renderRoom(); window.scrollTo(0, 0);
+  if (m === 'g') { const c = $('splitCard'); if (c && !c.classList.contains('hide')) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  ask('✅ ' + done + '<br><br>ขั้นต่อไป: <b>' + STEP_NAME[m] + '</b>', null);
+}
+function openRoom(room, pre) { const go = r => { ROOM = r; EDIT = {}; SPLIT = {}; GEDIT = {}; GOPEN = false; CHK = {}; SV = {}; if (MODE === 'g') MODE = nextMode(r); renderRoom(); show('vRoom'); }; if (pre && pre.room === room) go(pre); else call('getRoom', [TOKEN, room], go); }
+/* ---------- ขั้นที่ 1 รายชื่อผู้ไป ---------- */
+function gcur(s) { return Object.prototype.hasOwnProperty.call(GEDIT, s.id) ? GEDIT[s.id] : s.go; }
+function renderGo() {
+  const r = ROOM, on = MODE === 'g';
+  $('goCard').classList.toggle('hide', !on); if (!on) return;
+  const st = r.students, i = r.info, can = r.goEdit, rp = i.rep || 0;
+  const n = st.filter(s => gcur(s) === 'ไป').length, mis = rp && n !== rp, over = rp && n > rp && !r.admin, k = Object.keys(GEDIT).length;
+  $('gHint').innerHTML = (i.gconf ? `✅ ยืนยันแล้ว โดย ${esc(i.gby)} ${esc(i.gat)}` : '⏳ ยังไม่ยืนยัน') + ` · ภายใน ${esc(r.goDue || '-')}`
+    + (can ? '<br>ทุกคนตั้งเป็น “ไป” ไว้ก่อน แตะ “ไม่ไป” เฉพาะคนที่ไม่ไป แล้วกดยืนยัน' : '<br>ดูได้อย่างเดียว' + (r.perm.edit ? ' (เลยกำหนด แก้ได้เฉพาะหัวหน้าระดับ)' : ''));
+  $('gCnt').innerHTML = `ไป <b>${n}</b> · ไม่ไป ${st.length - n} · รวม ${st.length} คน<br>ยอดแจ้งไปจากคิวรถ <b>${rp}</b> คน` + (over ? `<br><span class="warn">⛔ เกินยอดคิวรถ ${n - rp} คน ที่นั่งบนรถไม่พอ · แตะ “ไม่ไป” ให้คนที่ไม่ไป ให้เหลือไม่เกิน ${rp} คน (ถ้าจำเป็นต้องเพิ่มคน ติดต่อหัวหน้ากิจกรรม)</span>` : mis ? ` <span class="warn">⚠️ ไม่ตรง ต้องใส่หมายเหตุ</span>` : (rp ? ' ✓ ตรงกัน' : ''));
+  $('gList').innerHTML = st.map(s => { const v = gcur(s), d = Object.prototype.hasOwnProperty.call(GEDIT, s.id);
+    return `<div class="stu${d ? ' dirty' : ''}" data-gid="${esc(s.id)}"><span class="no">${s.no}</span><span>${esc(s.name)}</span>
+      <span class="seg">${can ? `<button class="a${v === 'ไป' ? ' on' : ''}" data-g="ไป">ไป</button><button class="b${v === 'ไม่ไป' ? ' on' : ''}" data-g="ไม่ไป">ไม่ไป</button>` : `<span class="hint">${esc(v)}</span>`}</span></div>`; }).join('');
+  const fold = i.gconf && !k && !GOPEN;   // ยืนยันแล้ว: พับรายชื่อ ให้เห็นขั้นที่ 2
+  $('gList').classList.toggle('hide', fold); $('gOpen').classList.toggle('hide', !fold);
+  $('gNoteBox').classList.toggle('hide', !mis || over || fold);
+  if (mis && !$('gNote').dataset.touched) $('gNote').value = i.gnote || '';
+  $('gBtn').classList.toggle('hide', !can || (i.gconf && !k && !mis));
+  $('gBtn').textContent = k ? `บันทึกและยืนยันรายชื่อ (แก้ ${k} คน)` : i.gconf ? 'ยืนยันอีกครั้ง' : 'ยืนยันรายชื่อผู้ไป';
+  $('gErr').textContent = '';
+}
+$('gList').onclick = e => {
+  const b = e.target.closest('[data-g]'); if (!b) return;
+  const id = b.closest('[data-gid]').dataset.gid, s = ROOM.students.find(x => x.id === id), v = b.dataset.g;
+  if (v === s.go) delete GEDIT[id]; else GEDIT[id] = v;
+  renderGo();
+};
+$('gOpen').onclick = () => { GOPEN = true; renderGo(); };
+$('gNote').addEventListener('input', () => { $('gNote').dataset.touched = '1'; });
+$('gBtn').onclick = () => {
+  const st = ROOM.students, rp = ROOM.info.rep || 0, n = st.filter(s => gcur(s) === 'ไป').length, note = $('gNote').value.trim();
+  if (rp && n > rp && !ROOM.admin) { $('gErr').textContent = 'ยอดไป ' + n + ' เกินยอดคิวรถ ' + rp + ' คน แตะ “ไม่ไป” ให้เหลือไม่เกิน ' + rp + ' คน'; return; }
+  if (rp && n !== rp && !note) { $('gErr').textContent = 'ยอดไป ' + n + ' ไม่ตรงยอดแจ้ง ' + rp + ' ใส่หมายเหตุก่อนยืนยัน'; $('gNote').focus(); return; }
+  ask(`ยืนยันรายชื่อผู้ไป <b>${n}</b> คน (แจ้งไป ${rp})` + (rp && n !== rp ? `<br><span class="hint">หมายเหตุ: ${esc(note)}</span>` : '') + (ROOM.split ? '<br><span class="hint">จากนั้นเลือกคันรถในขั้นที่ 2 ด้านล่าง</span>' : ''), () =>
+    call('saveGo', [TOKEN, ROOM.room, Object.keys(GEDIT).map(id => ({ id: id, go: GEDIT[id] })), note], r => { ROOM = r; GEDIT = {}; GOPEN = false; delete $('gNote').dataset.touched; goNext('ยืนยันรายชื่อผู้ไปแล้ว'); }));
+};
+function renderSplit() {
+  const r = ROOM, sp = r.split, on = !!sp && MODE === 'g';
+  $('splitCard').classList.toggle('hide', !on); if (!on) return;
+  const conf = r.info.gconf;
+  const can = conf && r.perm.edit && (sp.open || r.admin);
+  const goers = conf ? r.students.filter(s => s.go === 'ไป') : [];
+  const bus = s => Object.prototype.hasOwnProperty.call(SPLIT, s.id) ? SPLIT[s.id] : s.bus;
+  $('spHint').textContent = !conf ? 'ยืนยันรายชื่อผู้ไปในขั้นที่ 1 ก่อน แล้วจึงเลือกคันได้' : 'เลือกคันให้นักเรียนที่ไป · ภายใน ' + (sp.due || '-') + ' · คนที่ไม่ได้เลือก ระบบแบ่งตามเลขที่อัตโนมัติ' + (can ? '' : ' (ปิดการแก้ไขแล้ว)');
+  const full = b => goers.filter(s => bus(s) === b.key).length >= b.cnt;
+  const busTxt = b => `<b>${b.label}</b>${b.date ? ' · ' + b.date + ' ธ.ค.' : ''}${b.rooms && b.rooms.length ? ' · นั่งกับ ' + b.rooms.map(x => 'ม.' + x).join(', ') : ''}`;
+  $('spCnt').innerHTML = sp.buses.map(b => { const n = goers.filter(s => bus(s) === b.key).length; return `<div>🚌 ${busTxt(b)} — เลือกแล้ว <b>${n}</b>/${b.cnt}${n > b.cnt ? ' <span class="warn">⚠️ เกิน ' + (n - b.cnt) + ' คน ย้ายออก</span>' : n === b.cnt ? ' <span class="hint">เต็ม</span>' : ' · ว่าง ' + (b.cnt - n)}</div>`; }).join('')
+    + `<div>ยังไม่เลือก <b>${goers.filter(s => bus(s) === '').length}</b> คน</div>`;
+  $('spList').innerHTML = goers.map(s => `<div class="stu${Object.prototype.hasOwnProperty.call(SPLIT, s.id) ? ' dirty' : ''}" data-sid="${esc(s.id)}"><span class="no">${s.no}</span><span>${esc(s.name)}</span>
+    <span class="seg">${sp.buses.map(b => `<button class="a${bus(s) === b.key ? ' on' : ''}${bus(s) !== b.key && full(b) ? ' full' : ''}" data-b="${b.key}" ${can ? '' : 'disabled'}>${b.label}</button>`).join('')}</span></div>`).join('')
+    || (conf ? '<div class="hint" style="padding:8px 0">ไม่มีนักเรียนที่ไป</div>' : '');
+  if (!conf) $('spCnt').innerHTML = sp.buses.map(b => `<div>🚌 ${busTxt(b)} — ยอดแจ้ง ${b.cnt} คน</div>`).join('');
+  $('spActs').classList.toggle('hide', !can || !Object.keys(SPLIT).length);
+  $('spLinkW').classList.toggle('hide', !conf || !sp.open);
+}
+$('spLink').onclick = () => {
+  const sp = ROOM.split, t = '🚌 ม.' + ROOM.room + ' เลือกคันรถทัศนศึกษาเอง (ใครเลือกก่อนได้ก่อน)\n'
+    + sp.buses.map(b => '• ' + b.label + (b.date ? ' · ' + b.date + ' ธ.ค.' : '') + (b.rooms && b.rooms.length ? ' · นั่งกับ ' + b.rooms.map(x => 'ม.' + x).join(', ') : '') + ' (' + b.cnt + ' ที่)').join('\n')
+    + '\nเข้าด้วยชื่อ + เลขประจำตัวนักเรียน ภายใน ' + (sp.due || '-') + ' เวลา 23.59 น.\nไม่เลือก ระบบจัดให้ตามเลขที่\n' + $('ttl').querySelector('a').href.split('?')[0] + '?p=bus';
+  const done = () => ask('คัดลอกแล้ว นำไปวางใน LINE ห้องได้เลย<br><textarea class="cp" readonly>' + esc(t) + '</textarea>', null);
+  try { navigator.clipboard.writeText(t).then(done, done); } catch (e) { done(); }
+};
+$('spList').onclick = e => {
+  const b = e.target.closest('[data-b]'); if (!b || b.disabled) return;
+  const id = b.closest('[data-sid]').dataset.sid, s = ROOM.students.find(x => x.id === id), v = b.dataset.b;
+  const cur = Object.prototype.hasOwnProperty.call(SPLIT, id) ? SPLIT[id] : s.bus, nv = cur === v ? '' : v;
+  if (nv && !ROOM.admin) {   // คันเต็ม: ไม่ให้เลือกเพิ่ม
+    const bb = ROOM.split.buses.find(x => x.key === nv);
+    const used = ROOM.students.filter(x => x.go === 'ไป' && (Object.prototype.hasOwnProperty.call(SPLIT, x.id) ? SPLIT[x.id] : x.bus) === nv).length;
+    if (bb && used >= bb.cnt) { ask('🚌 <b>' + esc(bb.label) + '</b> เต็มแล้ว (' + bb.cnt + ' ที่)<br>ย้ายนักเรียนคนอื่นออกจากคันนี้ก่อน หรือเลือกคันที่ยังว่าง', null); return; }
+  }
+  if (nv === s.bus) delete SPLIT[id]; else SPLIT[id] = nv;
+  renderSplit();
+};
+$('spUndo').onclick = () => { SPLIT = {}; renderSplit(); };
+$('spSave').onclick = () => call('saveSplit', [TOKEN, ROOM.room, Object.keys(SPLIT).map(id => ({ id: id, bus: SPLIT[id] }))], r => { ROOM = r; SPLIT = {}; if (nextMode(r) !== 'g') goNext('เลือกคันรถครบทุกคนแล้ว'); else renderRoom(); });
+function cur(s) { return Object.prototype.hasOwnProperty.call(EDIT, s.id) ? EDIT[s.id] : s.res; }
+function renderRoom() {
+  const r = ROOM, i = r.info; tabsShow('rMode', r.sw); MODE = fitMode(MODE, r.sw) || 'g'; const isGo = MODE === 'g';
+  document.querySelectorAll('#rMode button').forEach(x => x.classList.toggle('on', x.dataset.m === MODE));
+  const st = i.gconf && !isGo ? r.students.filter(s => s.go === 'ไป' || s.logAt) : r.students;
+  const ok = st.filter(s => cur(s) === 'อนุญาต').length, no = st.filter(s => cur(s) === 'ไม่อนุญาต').length, n = st.length;
+  $('rTitle').textContent = 'ม.' + r.room;
+  $('rDate').textContent = 'วันเดินทาง ' + (WD[i.date] || i.date || '-') + ' ธันวาคม 2569' + (i.sentBy ? ' · ส่งโดย ' + i.sentBy : '') + (i.recvBy ? ' · รับโดย ' + i.recvBy : '');
+  if (isGo) { $('rSt').className = 'st ' + (i.gconf ? 'r' : 'n'); $('rSt').textContent = i.gconf ? 'ยืนยันแล้ว' : 'ยังไม่ยืนยัน'; }
+  else { $('rSt').className = 'st ' + stCls(i.status); $('rSt').textContent = stTxt(i.status); }
+  $('rBar').innerHTML = isGo ? bar(r.students.filter(s => gcur(s) === 'ไป').length, 0, r.students.length) : bar(ok, no, n);
+  const rq = i.rep || 0, rp = i.gconf ? (i.gn || 0) : rq, mismatch = rp && (ok > rp || (n - ok - no === 0 && ok !== rp));
+  $('rCnt').innerHTML = `อนุญาต ${ok} · ไม่อนุญาต ${no} · ยังไม่ได้รับ ${n - ok - no} · รวม ${n} คน<br>${i.gconf ? 'ยอดไป (ยืนยันแล้ว)' : 'ยอดแจ้งไปจากคิวรถ'} <b>${rp}</b> คน` + (mismatch ? ` <span class="warn">⚠️ อนุญาต ${ok} ไม่ตรงยอดไป ตรวจสอบกับครูที่ปรึกษา</span>` : '');
+  const isLog = MODE === 'l', isTrip = MODE === 'k' || MODE === 'r';
+  if (isTrip) $('rCnt').innerHTML = tripCnt();
+  if (isTrip) { const us = (r.trip.units || []).filter(u => u.started), d = MODE === 'k' ? us.filter(u => u.rep && u.rep.cby).length : us.filter(u => u.rep && u.rep.photo).length;
+    $('rSt').className = 'st ' + (us.length && d === us.length ? 'r' : us.length ? 's' : 'n'); $('rSt').textContent = !us.length ? 'รอวันเดินทาง' : MODE === 'k' ? (d === us.length ? 'เช็กชื่อแล้ว' : 'ยังไม่เช็กชื่อ') : (d === us.length ? 'ส่งรูปแล้ว' : 'ยังไม่ส่งรูป');
+    const u0 = us.filter(u => u.rep && u.rep.cby), mo = u0.reduce((a, u) => a + u.rep.mo, 0), n = us.reduce((a, u) => a + u.ids.length, 0); $('rBar').innerHTML = bar(mo, 0, n || 1); }
+  else if (isGo) $('rCnt').innerHTML = i.gconf ? `ยืนยันรายชื่อแล้ว ไป <b>${i.gn}</b> คน · ยอดแจ้งไป ${rq} คน` + (i.gnote ? `<br><span class="warn">หมายเหตุ: ${esc(i.gnote)}</span>` : '') : `ยังไม่ยืนยันรายชื่อผู้ไป · ยอดแจ้งไปจากคิวรถ <b>${rq}</b> คน`;
+  else if (i.gconf && !isLog) $('rCnt').innerHTML += '<br><span class="hint">แสดงเฉพาะนักเรียนที่ไป (จากขั้นที่ 1)</span>';
+  $('cCard').classList.toggle('hide', isLog || isGo || isTrip); $('logCard').classList.toggle('hide', !isLog);
+  $('rActs').classList.toggle('hide', isLog || isGo || isTrip); $('rLock').classList.toggle('hide', isLog || isGo || isTrip);
+  $('chkCard').classList.toggle('hide', MODE !== 'k'); $('repCard').classList.toggle('hide', MODE !== 'r');
+  if (MODE === 'k') renderCheck(); if (MODE === 'r') renderReport();
+  if (isLog) {
+    const shown = (i.gconf ? st : st.filter(s => cur(s) === 'อนุญาต' || s.logAt)).filter(s => !s.on), onl = r.students.filter(s => s.on);
+    const sent = shown.filter(s => s.logAt).length, onSent = onl.filter(s => s.onAt).length;
+    $('logHint').innerHTML = `ไปแล้ว ส่งบันทึก <b>${sent}</b> จาก ${shown.length} คน` + (onl.length ? ` · ไม่ได้ไป ส่งงานออนไลน์ <b>${onSent}</b> จาก ${onl.length} คน` : '');
+    $('logList').innerHTML = (shown.length ? '<div class="hint" style="margin-top:8px;font-weight:700">🚌 ไปทัศนศึกษา (บันทึกพร้อมรูป)</div>' : '') + shown.map(s => `<div class="stu"><span class="no">${s.no}</span><span>${esc(s.name)}</span>
+      <span class="lg ${s.logAt ? 'y' : 'n'}">${s.logAt ? '✓ ส่งแล้ว ' + esc(s.logAt) : 'ยังไม่ส่ง'}</span></div>`).join('')
+      + (onl.length ? '<div class="hint" style="margin-top:12px;font-weight:700">🌐 ไม่ได้ไป · งานศึกษาค้นคว้าออนไลน์</div>' + onl.map(s => `<div class="stu"><span class="no">${s.no}</span><span>${esc(s.name)} <span class="lg o">${esc(s.on)}</span></span>
+      <span class="lg ${s.onAt ? 'y' : 'n'}">${s.onAt ? '✓ ส่งแล้ว ' + esc(s.onAt) : 'ยังไม่ส่ง'}</span></div>`).join('') : '')
+      || '<div class="hint" style="padding:8px 0">ยังไม่มีรายชื่อผู้ไป (ยังไม่ได้บันทึกใบขออนุญาต)</div>';
+  }
+  const can = r.perm, locked = r.locked || !can.edit;
+  const acts = [];
+  $('rActs').innerHTML = acts.join('');
+  $('rLock').textContent = !can.edit ? 'ดูได้อย่างเดียว' : (r.locked ? (r.open ? '' : '🔒 ขณะนี้ปิดการบันทึกใบขออนุญาต หัวหน้ากิจกรรมจะเปิดเมื่อแจกใบ (ดูได้อย่างเดียว)') : '');
+  $('paperHint').classList.toggle('hide', MODE !== 'c');
+  $('allOk').classList.toggle('hide', locked || isGo); $('addCard').classList.toggle('hide', isGo ? !r.goEdit : (locked || isLog || isTrip));
+  $('list').innerHTML = st.map(s => {
+    const v = cur(s), d = Object.prototype.hasOwnProperty.call(EDIT, s.id);
+    return `<div class="stu${d ? ' dirty' : ''}" data-id="${esc(s.id)}"><span class="no">${s.no}</span>
+      <span>${esc(s.name)}${s.note ? `<br><span class="hint">${esc(s.note)}</span>` : ''}</span>
+      <span class="seg">${locked ? `<span class="hint">${esc(v || 'ยังไม่ได้รับ')}</span>` :
+        `<button class="a${v === 'อนุญาต' ? ' on' : ''}" data-v="อนุญาต">อนุญาต</button><button class="b${v === 'ไม่อนุญาต' ? ' on' : ''}" data-v="ไม่อนุญาต">ไม่อนุญาต</button>`}</span></div>`;
+  }).join('');
+  renderGo(); renderSplit();
+  const k = isGo ? 0 : Object.keys(EDIT).length;
+  $('saveBar').classList.toggle('on', k > 0); $('dirtyTxt').textContent = 'แก้ไข ' + k + ' คน ยังไม่ได้บันทึก';
+}
+$('list').onclick = e => {
+  const b = e.target.closest('[data-v]'); if (!b) return;
+  const id = b.closest('[data-id]').dataset.id, s = ROOM.students.find(x => x.id === id);
+  let v = cur(s) === b.dataset.v ? '' : b.dataset.v;
+  if (v === s.res) delete EDIT[id]; else EDIT[id] = v;
+  renderRoom();
+};
+$('allOk').onclick = () => {
+  const blank = ROOM.students.filter(s => !cur(s));
+  if (!blank.length) return;
+  ask(`ตั้ง <b>อนุญาต</b> ให้ ${blank.length} คนที่ยังว่าง<br><span class="hint">ใช้เมื่อกระดาษติ๊กอนุญาตครบทุกคนที่เหลือแล้ว ยังไม่บันทึกจนกว่าจะกดบันทึก</span>`, () => {
+    blank.forEach(s => { if (s.res === 'อนุญาต') delete EDIT[s.id]; else EDIT[s.id] = 'อนุญาต'; }); renderRoom();
+  });
+};
+$('undoBtn').onclick = () => { EDIT = {}; renderRoom(); };
+$('saveBtn').onclick = () => {
+  const ch = Object.keys(EDIT).map(id => ({ id: id, res: EDIT[id] }));
+  if (!ch.length) return;
+  const nOk = ch.filter(c => c.res === 'อนุญาต').length, nNo = ch.filter(c => c.res === 'ไม่อนุญาต').length, nClr = ch.length - nOk - nNo;
+  ask(`<b>ยืนยันการบันทึกใบขออนุญาต ม.${esc(ROOM.room)}</b><br>อนุญาต ${nOk} คน · ไม่อนุญาต ${nNo} คน${nClr ? ` · ล้างผล ${nClr} คน` : ''}
+    <div style="margin-top:12px;padding:10px;border-radius:10px;background:#fff6e0;text-align:left">⚠️ เมื่อกดยืนยัน ถือว่าท่าน<b>รับรองว่าผลที่บันทึกตรงกับใบขออนุญาตที่ผู้ปกครองลงนามจริง</b> และได้รับใบคืนครบตามที่บันทึก จะรวบรวมใบจริงส่งหัวหน้าระดับ</div>
+    <div class="hint" style="margin-top:8px">ระบบบันทึกชื่อผู้บันทึกและเวลาไว้ทุกครั้ง</div>`,
+    () => call('saveRoom', [TOKEN, ROOM.room, ch, true], r => { ROOM = r; EDIT = {}; renderRoom(); }));
+  $('mYes').textContent = 'ยืนยัน';
+};
+$('rActs').onclick = e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  if (Object.keys(EDIT).length) { ask('มีรายการที่ยังไม่ได้บันทึก กดบันทึกก่อน', null); return; }
+  const a = b.dataset.a, n = ROOM.students.filter(s => !s.res).length;
+  const msg = a === 'send' ? 'ส่งข้อมูลห้องนี้ให้หัวหน้าระดับ' + (n ? `<br><span class="hint">ยังไม่ได้รับคืน ${n} คน ส่งได้ แล้วค่อยบันทึกเพิ่มทีหลัง</span>` : '')
+    : a === 'receive' ? 'ยืนยันว่าหัวหน้าระดับ<b>รับกระดาษและตรวจแล้ว</b>' : 'ยกเลิกสถานะ กลับเป็น “ยังไม่ส่ง”';
+  ask(msg, () => call('setStatus', [TOKEN, ROOM.room, a], r => { ROOM = r; renderRoom(); }));
+};
+$('rMode').onclick = e => {
+  const b = e.target.closest('[data-m]'); if (!b || b.dataset.m === MODE) return;
+  const go = () => { EDIT = {}; GEDIT = {}; SPLIT = {}; CHK = {}; $('saveBar').classList.remove('on'); MODE = b.dataset.m; renderRoom(); window.scrollTo(0, 0); };
+  const k = Object.keys(EDIT).length + Object.keys(GEDIT).length + Object.keys(SPLIT).length;
+  k ? ask('ยังไม่ได้บันทึก ' + k + ' รายการ เปลี่ยนหน้าโดยไม่บันทึก?', go) : go();
+};
+$('backBtn').onclick = () => {
+  const go = () => { EDIT = {}; GEDIT = {}; SPLIT = {}; $('saveBar').classList.remove('on');
+    if (HOME) { renderHome(); show('vHome'); loadHome(false, true); } else loadHome(); };   // แสดงหน้ารวมเดิมทันที แล้วอัปเดตเบื้องหลัง
+  const k = Object.keys(EDIT).length + Object.keys(GEDIT).length + Object.keys(SPLIT).length;
+  k ? ask('ยังไม่ได้บันทึก ' + k + ' รายการ ออกโดยไม่บันทึก?', go) : go();
+};
+$('aBtn').onclick = () => {
+  const st = { id: $('aId').value, name: $('aName').value, no: $('aNo').value, res: $('aRes').value };
+  $('aErr').textContent = '';
+  google.script.run.withSuccessHandler(r => { ROOM = r; ['aId','aName','aNo'].forEach(x => $(x).value = ''); renderRoom(); })
+    .withFailureHandler(e => { $('aErr').textContent = e.message; }).addStudent(TOKEN, ROOM.room, st);
+};
+
+/* ---------- ขั้นที่ ③ เช็กชื่อขึ้นรถ ---------- */
+let CHK = {};
+function tripCnt() {
+  const t = ROOM.trip || { units: [] };
+  if (!t.units.length) return 'ยังไม่มีรายชื่อผู้ไป';
+  return t.units.map(u => `🗓 ${esc(u.dayTh)} · ผู้ไป ${u.ids.length} คน · ` + (u.rep && u.rep.cby ? `มา <b>${u.rep.mo}</b> ขาด ${u.rep.ab} ลา ${u.rep.la}` : 'ยังไม่เช็กชื่อ') + (u.rep && u.rep.photo ? ' · 📷 ส่งรูปแล้ว' : '')).join('<br>');
+}
+function attOf(s, day) { return (CHK[day] && CHK[day][s.id]) || s.att || 'มา'; }
+function renderCheck() {
+  const t = ROOM.trip, byId = {}; ROOM.students.forEach(s => byId[s.id] = s);
+  $('chkHint').innerHTML = `ทุกคนตั้งเป็น “มา” ไว้ก่อน แตะ “ขาด” หรือ “ลา” เฉพาะคนที่ไม่มา แล้วกดยืนยัน · รายงานภายใน ${esc(t.deadline)} น.<br>คนที่ขาด/ลา ระบบให้ไปทำงานศึกษาค้นคว้าออนไลน์แทน`;
+  $('chkList').innerHTML = t.units.map(u => {
+    const list = u.ids.map(id => byId[id]).filter(Boolean).sort((a, b) => a.no - b.no);
+    const mo = list.filter(s => attOf(s, u.day) === 'มา').length, k = Object.keys(CHK[u.day] || {}).length;
+    const why = u.canCheck ? '' : !u.started ? `เช็กชื่อได้ตั้งแต่ ${esc(u.dayTh)}` : (ROOM.sw && !ROOM.sw.check ? 'หัวหน้ากิจกรรมปิดการเช็กชื่ออยู่' : 'ดูได้อย่างเดียว');
+    return `<div class="unit" data-day="${u.day}"><b>🗓 ${esc(u.dayTh)}</b> <span class="hint">ผู้ไป ${list.length} คน</span>
+      <div class="cnt">${u.rep && u.rep.cby ? `✅ เช็กชื่อแล้ว โดย ${esc(u.rep.cby)} ${esc(u.rep.cat)} · ` : '⏳ ยังไม่เช็กชื่อ · '}มา <b>${mo}</b> · ขาด ${list.filter(s => attOf(s, u.day) === 'ขาด').length} · ลา ${list.filter(s => attOf(s, u.day) === 'ลา').length}</div>
+      ${why ? `<div class="hint">🔒 ${why}</div>` : ''}
+      ${list.map(s => { const a = attOf(s, u.day); return `<div class="stu" data-cid="${esc(s.id)}"><span class="no">${s.no}</span><span>${esc(s.name)}</span><span class="seg">${u.canCheck ?
+        `<button class="a${a === 'มา' ? ' on' : ''}" data-att="มา">มา</button><button class="b${a === 'ขาด' ? ' on' : ''}" data-att="ขาด">ขาด</button><button class="c${a === 'ลา' ? ' on' : ''}" data-att="ลา">ลา</button>` : `<span class="hint">${esc(a)}</span>`}</span></div>`; }).join('')}
+      ${u.canCheck ? `<button class="btn w" data-chk="${u.day}">${u.rep && u.rep.cby ? (k ? 'บันทึกการแก้ไข (' + k + ' คน)' : 'ยืนยันอีกครั้ง') : 'ยืนยันเช็กชื่อ มา ' + mo + ' คน'}</button>` : ''}</div>`;
+  }).join('') || '<div class="hint">ยังไม่มีรายชื่อผู้ไป</div>';
+}
+$('chkList').onclick = e => {
+  const b = e.target.closest('[data-att]');
+  if (b) { const day = b.closest('[data-day]').dataset.day, id = b.closest('[data-cid]').dataset.cid, s = ROOM.students.find(x => x.id === id);
+    CHK[day] = CHK[day] || {}; if (b.dataset.att === (s.att || 'มา')) delete CHK[day][id]; else CHK[day][id] = b.dataset.att; renderCheck(); return; }
+  const c = e.target.closest('[data-chk]'); if (!c) return;
+  const day = c.dataset.chk, u = ROOM.trip.units.find(x => x.day === day);
+  const ch = u.ids.map(id => ({ id: id, att: attOf(ROOM.students.find(x => x.id === id) || { id: id }, day) }));
+  const ab = ch.filter(x => x.att !== 'มา');
+  ask(`ยืนยันเช็กชื่อ ${esc(u.dayTh)}<br>มา <b>${ch.length - ab.length}</b> คน · ขาด ${ab.filter(x => x.att === 'ขาด').length} · ลา ${ab.filter(x => x.att === 'ลา').length}`, () =>
+    call('saveCheck', [TOKEN, ROOM.room, day, ch], r => { ROOM = r; delete CHK[day]; goNext('เช็กชื่อขึ้นรถแล้ว'); }));
+};
+/* ---------- ขั้นที่ ④ รูปรวม + แบบประเมิน ---------- */
+let SV = {};
+function surveyHtml(q, idp) {
+  return q.map((t, k) => `<div class="qs"><div>${k + 1}. ${esc(t)}</div><div class="sc">${[5, 4, 3, 2, 1].map(n => `<button type="button" data-sv="${k}" data-n="${n}" class="${SV[k] === n ? 'on' : ''}">${n}</button>`).join('')}</div></div>`).join('')
+    + `<div class="hint">5 = มากที่สุด · 1 = น้อยที่สุด</div><label>ข้อเสนอแนะ (ไม่บังคับ)</label><textarea id="${idp}Fb" rows="3" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px"></textarea>
+      <div class="err" id="${idp}Err"></div><button class="btn w" data-svsend="${idp}">ส่งแบบประเมิน</button>`;
+}
+function svBind(box, q, after) {
+  box.onclick = e => {
+    const b = e.target.closest('[data-sv]'); if (b) { SV[+b.dataset.sv] = +b.dataset.n; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); return; }
+    const s = e.target.closest('[data-svsend]'); if (!s) return;
+    const idp = s.dataset.svsend, ans = q.map((_, k) => SV[k] || 0);
+    if (ans.some(n => !n)) { $(idp + 'Err').textContent = 'ตอบให้ครบทุกข้อ (ยังไม่ได้ตอบข้อ ' + (ans.findIndex(n => !n) + 1) + ')'; return; }
+    call('submitSurvey', [TOKEN, ans, $(idp + 'Fb').value], st => { SV = {}; after(st); });
+  };
+}
+const PHOTOS = {};
+function renderReport() {
+  const t = ROOM.trip;
+  $('repHint').innerHTML = `ส่งรูปรวมนักเรียนกับครูที่ปรึกษา ${t.units.length > 1 ? '<b>วันละ 1 รูป</b>' : '<b>1 รูป</b>'} (ส่งใหม่ = แทนรูปเดิม) · ส่งรูปแล้วทำแบบประเมินต่อ`;
+  $('repList').innerHTML = t.units.map(u => {
+    const why = u.canPhoto ? '' : !u.started ? `ส่งรูปได้ตั้งแต่ ${esc(u.dayTh)}` : !(u.rep && u.rep.cby) ? 'เช็กชื่อขึ้นรถ (ขั้นที่ 3) ก่อน' : (ROOM.sw && !ROOM.sw.report ? 'หัวหน้ากิจกรรมปิดการรายงานอยู่' : 'ดูได้อย่างเดียว');
+    const pk = ROOM.room + '|' + u.day, has = u.rep && u.rep.photo;
+    return `<div class="unit"><b>🗓 ${esc(u.dayTh)}</b><div class="cnt">${has ? `✅ ส่งรูปแล้ว โดย ${esc(u.rep.pby)} ${esc(u.rep.pat)}` : '📷 ยังไม่ส่งรูป'}</div>
+      ${has ? `<div class="rph" data-pk="${esc(pk)}">${PHOTOS[pk] ? `<img src="${PHOTOS[pk]}" alt="รูปรวม">` : '<span class="hint">กำลังโหลดรูป...</span>'}</div>` : ''}
+      ${why ? `<div class="hint">🔒 ${why}</div>` : `<label class="btn ${u.rep && u.rep.photo ? 'sec' : ''} w" style="text-align:center">${u.rep && u.rep.photo ? 'ส่งรูปใหม่ (แทนรูปเดิม)' : '📷 ถ่ายรูป / เลือกรูป'}<input type="file" accept="image/&#42;" data-photo="${u.day}" style="display:none"></label>`}</div>`;
+  }).join('');
+  $('repList').querySelectorAll('.rph').forEach(el => { const pk = el.dataset.pk; if (PHOTOS[pk]) return; const [room, day] = pk.split('|');
+    call('getReportPhoto', [TOKEN, room, day], d => { if (d) PHOTOS[pk] = d; const cur = $('repList').querySelector(`.rph[data-pk="${pk}"]`); if (cur) cur.innerHTML = d ? `<img src="${d}" alt="รูปรวม">` : '<span class="hint">ไม่พบไฟล์รูป ลองส่งรูปใหม่</span>'; }, true); });
+  const sv = t.survey || {}, box = $('repSurvey');
+  if (!sv.eligible && !sv.required) { box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="unit"><b>📝 แบบประเมินความพึงพอใจ${sv.required ? ' <span class="warn">(จำเป็นสำหรับครูที่ส่งรูป)</span>' : ' (สมัครใจ)'}</b>`
+    + (sv.done ? '<div class="cnt">✅ ทำแบบประเมินแล้ว ขอบคุณครับ</div><details><summary class="hint">แก้คำตอบ</summary>' + surveyHtml(t.q, 'rs') + '</details>' : surveyHtml(t.q, 'rs')) + '</div>';
+  svBind(box, t.q, st => { ROOM.trip.survey = st; if (HOME) HOME.survey = st; goNext('ส่งแบบประเมินแล้ว ขอบคุณครับ'); });
+}
+function shrink(file, cb) {
+  const fr = new FileReader();
+  fr.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+    c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); cb(c.toDataURL('image/jpeg', 0.85)); };
+    im.onerror = () => ask('เปิดรูปนี้ไม่ได้ ลองเลือกรูปอื่น (ไฟล์ JPG/PNG)', null); im.src = fr.result; };
+  fr.readAsDataURL(file);
+}
+$('repList').onchange = e => {
+  const inp = e.target.closest('[data-photo]'); if (!inp || !inp.files[0]) return;
+  const day = inp.dataset.photo, pk = ROOM.room + '|' + day, u = ROOM.trip.units.find(x => x.day === day), old = u && u.rep && u.rep.photo;
+  const send = data => call('uploadReportPhoto', [TOKEN, ROOM.room, day, data], r => { ROOM = r; PHOTOS[pk] = data;
+    MODE = 'r'; renderRoom(); const sv = r.trip.survey;
+    ask('✅ ส่งรูปแล้ว' + (sv.required && !sv.done ? '<br><br>ขั้นต่อไป: <b>ทำแบบประเมินความพึงพอใจ</b> (ด้านล่าง)' : ''), null);
+    setTimeout(() => $('repSurvey').scrollIntoView({ behavior: 'smooth' }), 300); });
+  shrink(inp.files[0], data => { inp.value = '';
+    if (!old) return send(data);
+    ask(`<img src="${data}" style="width:100%;border-radius:10px;margin-bottom:8px">ส่งรูปนี้<b>แทนรูปเดิม</b>?<br><span class="hint">รูปเดิมจะถูกลบออกจากไดรฟ์อัตโนมัติ</span>`, () => send(data)); });
+};
+/* แบบประเมินที่หน้าแรก (ครูที่ไปทุกคน · สมัครใจ) */
+function renderSvHome() {
+  const h = HOME, sv = h.survey || {}, box = $('svHome');
+  if (!sv.eligible || !(h.sw && h.sw.report) || !(h.tq || []).length) { box.classList.add('hide'); return; }
+  box.classList.remove('hide');
+  box.innerHTML = `<b>📝 แบบประเมินความพึงพอใจ (ครูที่ไปทัศนศึกษา)</b><div class="hint">${sv.done ? '✅ ทำแล้ว ขอบคุณครับ' : sv.required ? '⚠️ ครูที่ส่งรูปต้องทำแบบประเมิน' : 'ทำได้ตามความสมัครใจ ใช้เวลาประมาณ 1 นาที'}</div>
+    <details${sv.required && !sv.done ? ' open' : ''}><summary class="hint">${sv.done ? 'แก้คำตอบ' : 'ทำแบบประเมิน'}</summary>${surveyHtml(h.tq, 'hs')}</details>`;
+  svBind(box, h.tq, st => { HOME.survey = st; renderSvHome(); ask('✅ ส่งแบบประเมินแล้ว ขอบคุณครับ', null); });
+}
+
+/* ---------- start ---------- */
+TOKEN = store.get();
+if (TOKEN) loadHome(true); else showLogin('');
+}
+</script>
+</body>
+</html>

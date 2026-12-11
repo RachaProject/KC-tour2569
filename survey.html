@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>แบบประเมินความพึงพอใจ ครูผู้ควบคุม</title>
+<script src="config.js"></script>
+<script src="gsr.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#1e7b4f;--g2:#e6f3ec;--r:#c0392b;--line:#d9e2dc;--mut:#5d6f63}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 Sarabun,system-ui,sans-serif;background:#f3f6f4;color:#14221a}
+header{background:var(--g);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
+header h1{margin:0;font-size:18px;flex:1;line-height:1.25}header small{display:block;font-weight:400;opacity:.9;font-size:13px}
+header a{color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:10px;padding:6px 10px;text-decoration:none;font-weight:600;white-space:nowrap}
+.wrap{max-width:640px;margin:0 auto;padding:14px 14px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+h2{margin:0 0 8px;font-size:19px;color:var(--g)}
+input,textarea{width:100%;padding:11px 12px;border:1px solid #c7d3cb;border-radius:10px;font:inherit;font-size:16px}
+.ac{position:relative}.acl{position:absolute;left:0;right:0;top:100%;z-index:5;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.12);max-height:260px;overflow:auto}
+.acl div{padding:10px 14px;border-bottom:1px solid #eef2ef;cursor:pointer}.acl div:active{background:var(--g2)}
+.qs{padding:10px 0;border-bottom:1px solid #eef2ef}.sc{display:flex;gap:6px;margin-top:6px}
+.sc button{flex:1;min-height:44px;border:1.5px solid #c7d3cb;border-radius:9px;background:#fff;font:inherit;font-weight:700}.sc button.on{background:var(--g);border-color:var(--g);color:#fff}
+.btn{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--g);color:#fff;font:inherit;font-weight:700;font-size:17px;margin-top:12px}
+.hint{color:var(--mut);font-size:14px}.err{color:var(--r);margin-top:8px;min-height:1em}.hide{display:none}
+.ok{background:var(--g2);color:var(--g);border-radius:10px;padding:8px 12px;margin-top:8px;font-weight:600}
+</style>
+</head>
+<body>
+<header><h1>แบบประเมินความพึงพอใจ<small id="sub">ครูผู้ควบคุม · ทัศนศึกษา</small></h1><a href="./">⌂ หน้าแรก</a></header>
+<div class="wrap">
+  <div class="card" id="closed" style="display:none"><h2>🔒 ขณะนี้ปิดรับแบบประเมิน</h2></div>
+  <div id="main" class="hide">
+    <div class="card"><h2>ชื่อผู้ตอบ</h2>
+      <div class="ac"><input id="nm" placeholder="พิมพ์ชื่อ 2–3 ตัวอักษร แล้วแตะเลือก" autocomplete="off"><div class="acl hide" id="nl"></div></div>
+      <div id="who"></div>
+      <div class="hint" style="margin-top:6px">สำหรับครูที่ไปทัศนศึกษา · ทำได้คนละ 1 ชุด ทำซ้ำ = แก้คำตอบเดิม · ผลสรุปไม่แสดงชื่อผู้ตอบ</div></div>
+    <div class="card"><h2>ความพึงพอใจ</h2><div class="hint">5 = มากที่สุด · 1 = น้อยที่สุด</div><div id="qs"></div>
+      <label class="hint" style="display:block;margin-top:10px">ข้อเสนอแนะ (ไม่บังคับ)</label><textarea id="fb" rows="3" maxlength="1000"></textarea>
+      <div class="err" id="err"></div><button class="btn" id="send">ส่งแบบประเมิน</button></div>
+  </div>
+  <div class="card hide" id="done"><h2>✅ ส่งแบบประเมินแล้ว</h2><p>ขอบคุณครับ</p></div>
+</div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PRE = /^(นางสาว|นาง|นาย|ว่าที่\s*ร\.?\s*[ตทอ]\.?\s*|ดร\.|mr\.?|mrs\.?|ms\.?|miss)\s*/i, norm = x => String(x || '').toLowerCase().replace(/\s+/g, '');
+let INFO = null, NAME = '', ANS = {};
+function acShow() {
+  const q = norm($('nm').value.trim().replace(PRE, '')), box = $('nl');
+  if (!q || INFO.names.indexOf($('nm').value.trim()) >= 0) { box.classList.add('hide'); return; }
+  const m = INFO.names.filter(n => norm(n).indexOf(q) >= 0 || norm(n.replace(PRE, '')).indexOf(q) >= 0).slice(0, 8);
+  box.innerHTML = m.length ? m.map(n => `<div data-n="${esc(n)}">${esc(n)}</div>`).join('') : '<div>ไม่พบชื่อ ลองพิมพ์ชื่อจริงหรือนามสกุลบางส่วน</div>';
+  box.classList.remove('hide');
+}
+function pick(n) { NAME = n; $('nm').value = n; $('nl').classList.add('hide');
+  $('who').innerHTML = INFO.done.indexOf(n) >= 0 ? '<div class="ok">เคยส่งแล้ว ส่งอีกครั้ง = แก้คำตอบเดิม</div>' : ''; }
+$('nm').addEventListener('input', () => { NAME = ''; $('who').innerHTML = ''; acShow(); });
+$('nl').addEventListener('mousedown', e => e.preventDefault());
+$('nl').addEventListener('click', e => { const d = e.target.closest('[data-n]'); if (d) pick(d.dataset.n); });
+$('qs').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; ANS[+b.dataset.k] = +b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
+$('send').onclick = () => {
+  const err = m => $('err').textContent = m;
+  if (!NAME) return err('พิมพ์แล้วแตะเลือกชื่อของตัวเองจากรายการ');
+  const ans = INFO.q.map((_, k) => ANS[k] || 0), miss = ans.findIndex(n => !n);
+  if (miss >= 0) return err('ตอบให้ครบทุกข้อ (ยังไม่ได้ตอบข้อ ' + (miss + 1) + ')');
+  $('send').disabled = true; err('กำลังส่ง...');
+  google.script.run.withSuccessHandler(() => { $('main').classList.add('hide'); $('done').classList.remove('hide'); window.scrollTo(0, 0); })
+    .withFailureHandler(e => { $('send').disabled = false; err(e.message); }).submitSurveyPublic(NAME, ans, $('fb').value);
+};
+google.script.run.withSuccessHandler(i => {
+  INFO = i; $('sub').textContent = 'ครูผู้ควบคุม · ' + (i.title || '') + ' · ' + (i.school || '');
+  if (!i.open) { $('closed').style.display = 'block'; return; }
+  $('qs').innerHTML = i.q.map((t, k) => `<div class="qs"><div>${k + 1}. ${esc(t)}</div><div class="sc">${[5, 4, 3, 2, 1].map(v => `<button type="button" data-k="${k}" data-v="${v}">${v}</button>`).join('')}</div></div>`).join('');
+  $('main').classList.remove('hide');
+}).withFailureHandler(e => $('sub').textContent = 'โหลดไม่สำเร็จ: ' + e.message).getSurveyInfo();
+}
+</script>
+</body>
+</html>
