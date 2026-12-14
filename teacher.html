@@ -304,6 +304,17 @@ function loadHome(auto, quiet) { call('getHome', [TOKEN, !!auto], h => { HOME = 
     $('mYes').textContent = 'รับทราบ';
     $('mYes').onclick = () => { $('modal').style.display = 'none'; if (one) openRoom(mine[0].room, h.first); };
   } else if (one) openRoom(mine[0].room, h.first); }, quiet); }
+function todayKey() { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
+/** ปุ่มเลือกวัน (เช็กชื่อ / รายงานครู / ติดตาม) · ค่าเริ่มต้น = วันนี้ · คืนวันที่เลือก ('yyyy-MM-dd' หรือ 'all') */
+function dayPick(days) {
+  const tk = todayKey();
+  if (!DAY || (DAY !== 'all' && days.indexOf(DAY) < 0)) DAY = days.indexOf(tk) >= 0 ? tk : 'all';
+  const dl = d => { const n = String(Number(d.slice(8))); return (WD[n] || n) + ' ธ.ค.'; };
+  $('dayChips').innerHTML = days.length > 1 ? days.map(d => `<button class="chip${d === DAY ? ' on' : ''}" data-d="${d}">${esc(dl(d))}${d === tk ? ' (วันนี้)' : ''}</button>`).join('')
+    + `<button class="chip${DAY === 'all' ? ' on' : ''}" data-d="all">ทุกวัน</button>` : '';
+  $('dayChips').classList.toggle('hide', days.length < 2);
+  return DAY;
+}
 function renderHome() {
   const h = HOME, me = h.me;
   $('hName').textContent = me.name;
@@ -329,7 +340,7 @@ function renderHome() {
   const trp = list.filter(r => r.traveled).reduce((s, r) => s + r.tgt, 0);
   document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', b.dataset.m === MODE));
   const bad = r => r.tgt && (r.ok > r.tgt || (r.blank === 0 && r.ok !== r.tgt));
-  if (MODE !== 'k' && MODE !== 'r') $('dayChips').classList.add('hide');
+  if (MODE !== 'k' && MODE !== 'r' && MODE !== 'l') $('dayChips').classList.add('hide');
   if (MODE === 'g') {
     const cf = list.filter(r => r.gconf), gn = cf.reduce((s, r) => s + r.gn, 0);
     const spl = list.filter(r => r.split && r.gconf), spDone = spl.filter(r => r.split.chosen >= r.split.goers).length;
@@ -340,11 +351,7 @@ function renderHome() {
       <span class="st ${r.gconf ? 'r' : 'n'}">${r.gconf ? 'ยืนยันแล้ว' : 'ยังไม่ยืนยัน'}</span></div>`).join('') || '<div class="card hint">ไม่มีห้องที่มีสิทธิ์ดู ติดต่อหัวหน้ากิจกรรม</div>';
   } else if (MODE === 'k' || MODE === 'r') {
     const usAll = []; list.forEach(r => ((r.trip || {}).units || []).forEach(u => usAll.push(Object.assign({ room: r.room, mine: r.mine }, u))));
-    const days = [...new Set(usAll.map(u => u.day))].sort(), td = new Date(), tk = td.getFullYear() + '-' + String(td.getMonth() + 1).padStart(2, '0') + '-' + String(td.getDate()).padStart(2, '0');
-    if (!DAY || (DAY !== 'all' && days.indexOf(DAY) < 0)) DAY = days.indexOf(tk) >= 0 ? tk : 'all';   // ค่าเริ่มต้น = วันนี้
-    const dl = d => { const n = String(Number(d.slice(8))); return (WD[n] || n) + ' ธ.ค.'; };
-    $('dayChips').innerHTML = days.length > 1 ? days.map(d => `<button class="chip${d === DAY ? ' on' : ''}" data-d="${d}">${esc(dl(d))}${d === tk ? ' (วันนี้)' : ''}</button>`).join('') + `<button class="chip${DAY === 'all' ? ' on' : ''}" data-d="all">ทุกวัน</button>` : '';
-    $('dayChips').classList.toggle('hide', days.length < 2);
+    dayPick([...new Set(usAll.map(u => u.day))].sort());
     const us = DAY === 'all' ? usAll : usAll.filter(u => u.day === DAY);
     const st = us.filter(u => u.started), done = st.filter(u => u.cby), ph = st.filter(u => u.photo);
     const sm = list.reduce((a, r) => a.concat((r.trip || {}).surveyMissing || []), []);
@@ -362,8 +369,12 @@ function renderHome() {
       <div><div class="bar">${bar(r.ok, r.no, r.n)}</div><div class="cnt">อนุญาต ${r.ok}/${r.tgt} ${r.gconf ? 'ไป' : 'แจ้งไป'}${bad(r) ? ' <span class="warn">⚠️ ไม่ตรง</span>' : ''} · ไม่อนุญาต ${r.no} · ยังไม่ได้รับ ${r.blank}/${r.n} ${r.mine ? '<span class="mine">· ห้องของฉัน</span>' : ''}</div></div>
       <span class="st ${stCls(r.status)}">${stTxt(r.status)}</span></div>`).join('') || '<div class="card hint">ไม่มีห้องที่มีสิทธิ์ดู ติดต่อหัวหน้ากิจกรรม</div>';
   } else {
+    const rk = r => /^\d+$/.test(String(r.date)) ? '2026-12-' + String(r.date).padStart(2, '0') : '';   // วันเดินทางของห้อง -> yyyy-MM-dd
+    const lsAll = list; dayPick([...new Set(lsAll.map(rk).filter(Boolean))].sort());
+    const lst = DAY === 'all' ? lsAll : lsAll.filter(r => rk(r) === DAY);
+    const ls = lst.reduce((s, r) => s + r.lsent, 0), trp = lst.filter(r => r.traveled).reduce((s, r) => s + r.tgt, 0);
     $('tot').innerHTML = `<div><b>${ls}</b><span>ส่งบันทึกแล้ว</span></div><div><b>${trp}</b><span>แจ้งไป (ห้องที่เดินทางแล้ว)</span></div><div><b>${Math.max(trp - ls, 0)}</b><span>ยังไม่ส่ง</span></div><div><b>${trp ? Math.round(ls / trp * 100) : 0}%</b><span>ส่งแล้ว</span></div>`;
-    $('rooms').innerHTML = list.map(r => `<div class="room" data-room="${esc(r.room)}">
+    $('rooms').innerHTML = lst.map(r => `<div class="room" data-room="${esc(r.room)}">
       <div class="nm">ม.${esc(r.room)}<small>ไป ${esc(WD[r.date] || r.date)} ธ.ค.</small></div>
       <div><div class="bar"><i class="l" style="width:${r.tgt ? Math.min(100, r.lsent / r.tgt * 100) : 0}%"></i></div><div class="cnt">ส่งบันทึกแล้ว ${r.lsent}/${r.tgt} คน${r.trip && r.trip.online ? ` · ออนไลน์ ${r.trip.onlineSent}/${r.trip.online}` : ''} ${r.mine ? '<span class="mine">· ห้องของฉัน</span>' : ''}</div></div>
       <span class="lg ${r.lsent ? 'y' : 'n'}">${r.traveled ? (r.tgt ? Math.round(r.lsent / r.tgt * 100) : 0) + '%' : 'รอวันไป'}</span></div>`).join('') || '<div class="card hint">ไม่มีห้องที่มีสิทธิ์ดู</div>';
@@ -371,8 +382,8 @@ function renderHome() {
   show('vHome');
 }
 $('mode').onclick = e => { const b = e.target.closest('[data-m]'); if (b) { MODE = b.dataset.m; renderHome(); } };
-function copyText(scope) {
-  call('followText', [TOKEN, scope, { l: 'log', g: 'go', c: 'consent', k: 'check', r: 'report' }[MODE]], t => {
+function copyText(scope, day) {   // day = ตัวกรองวันที่เลือกอยู่ (เช็กชื่อ/รายงานครู/ติดตาม) · ข้อความ LINE ตามที่กรอง
+  call('followText', [TOKEN, scope, { l: 'log', g: 'go', c: 'consent', k: 'check', r: 'report' }[MODE], day || ''], t => {
     /* ข้อความมาจากเซิร์ฟเวอร์ (ไม่ใช่จังหวะที่ผู้ใช้กด) เบราว์เซอร์จึงไม่ยอมคัดลอกอัตโนมัติ → ให้กดปุ่มคัดลอก 1 ครั้ง */
     ask('<textarea class="cp" id="cpT" readonly>' + esc(t) + '</textarea><button class="btn w" id="cpBtn" style="margin-top:8px">📋 คัดลอกข้อความ</button><div class="hint" id="cpMsg" style="margin-top:6px">กดปุ่มด้านบน แล้วนำไปวางใน LINE</div>', null);
     $('mYes').textContent = 'ปิด';
@@ -386,7 +397,7 @@ function copyText(scope) {
     };
   });
 }
-$('cpHome').onclick = () => copyText(FILTER === 'mine' ? 'mine' : FILTER === 'all' ? 'all' : 'g:' + FILTER.slice(1));
+$('cpHome').onclick = () => copyText(FILTER === 'mine' ? 'mine' : FILTER === 'all' ? 'all' : 'g:' + FILTER.slice(1), ['k', 'r', 'l'].indexOf(MODE) >= 0 ? (DAY || '') : '');
 $('cpRoom').onclick = () => copyText('r:' + ROOM.room);
 $('chips').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { FILTER = b.dataset.k; renderHome(); } };
 $('dayChips').onclick = e => { const b = e.target.closest('[data-d]'); if (b) { DAY = b.dataset.d; renderHome(); } };
