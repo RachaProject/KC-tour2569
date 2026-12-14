@@ -127,6 +127,7 @@ textarea.cp{width:100%;min-height:220px;font:13px/1.4 monospace;padding:8px;bord
     <div class="card hide" id="svHome"></div>
     <div class="mode" id="mode"><button data-m="g" class="on">ผู้ไป</button><button data-m="c">ใบอนุญาต</button><button data-m="k">เช็กชื่อ</button><button data-m="r">รายงานครู</button><button data-m="l">ติดตาม</button></div>
     <div class="chips" id="chips"></div>
+    <div class="chips hide" id="dayChips"></div>
     <div class="tot" id="tot"></div>
     <div class="line"><button class="btn" id="cpHome">📋 คัดลอกข้อความติดตามไป LINE</button></div>
     <div id="rooms"></div>
@@ -198,6 +199,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ST = { NONE:'ยังไม่ส่ง', SENT:'ครูที่ปรึกษาส่งแล้ว', RECV:'หัวหน้าระดับรับแล้ว' };
 const WD = { '14':'จันทร์ 14', '15':'อังคาร 15', '17':'พฤหัสบดี 17', '18':'ศุกร์ 18', '21':'จันทร์ 21' };
+let DAY = null;   // ตัวกรองวัน (เช็กชื่อ/รายงานครู): 'yyyy-MM-dd' หรือ 'all'
 let TOKEN = null, HOME = null, ROOM = null, FILTER = null, EDIT = {}, MODE = 'g', SPLIT = {}, GEDIT = {}, GOPEN = false;
 const store = { get(){ try { return localStorage.getItem('tsk_tok'); } catch(e){ return null; } },
   set(v){ try { v ? localStorage.setItem('tsk_tok', v) : localStorage.removeItem('tsk_tok'); } catch(e){} } };
@@ -327,6 +329,7 @@ function renderHome() {
   const trp = list.filter(r => r.traveled).reduce((s, r) => s + r.tgt, 0);
   document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', b.dataset.m === MODE));
   const bad = r => r.tgt && (r.ok > r.tgt || (r.blank === 0 && r.ok !== r.tgt));
+  if (MODE !== 'k' && MODE !== 'r') $('dayChips').classList.add('hide');
   if (MODE === 'g') {
     const cf = list.filter(r => r.gconf), gn = cf.reduce((s, r) => s + r.gn, 0);
     const spl = list.filter(r => r.split && r.gconf), spDone = spl.filter(r => r.split.chosen >= r.split.goers).length;
@@ -336,7 +339,13 @@ function renderHome() {
       <div><div class="bar"><i class="o" style="width:${r.gconf && r.rep ? Math.min(100, r.gn / r.rep * 100) : 0}%"></i></div><div class="cnt">${r.gconf ? `ไป ${r.gn}/${r.rep} แจ้งไป${r.gnote ? ' <span class="warn">⚠️ มีหมายเหตุ</span>' : ''}` : `แจ้งไป ${r.rep} คน`}${r.split ? ` · แยก ${r.split.buses} คัน${r.gconf ? ` เลือกแล้ว ${r.split.chosen}/${r.split.goers}` : ''}` : ''} ${r.mine ? '<span class="mine">· ห้องของฉัน</span>' : ''}</div></div>
       <span class="st ${r.gconf ? 'r' : 'n'}">${r.gconf ? 'ยืนยันแล้ว' : 'ยังไม่ยืนยัน'}</span></div>`).join('') || '<div class="card hint">ไม่มีห้องที่มีสิทธิ์ดู ติดต่อหัวหน้ากิจกรรม</div>';
   } else if (MODE === 'k' || MODE === 'r') {
-    const us = []; list.forEach(r => ((r.trip || {}).units || []).forEach(u => us.push(Object.assign({ room: r.room, mine: r.mine }, u))));
+    const usAll = []; list.forEach(r => ((r.trip || {}).units || []).forEach(u => usAll.push(Object.assign({ room: r.room, mine: r.mine }, u))));
+    const days = [...new Set(usAll.map(u => u.day))].sort(), td = new Date(), tk = td.getFullYear() + '-' + String(td.getMonth() + 1).padStart(2, '0') + '-' + String(td.getDate()).padStart(2, '0');
+    if (!DAY || (DAY !== 'all' && days.indexOf(DAY) < 0)) DAY = days.indexOf(tk) >= 0 ? tk : 'all';   // ค่าเริ่มต้น = วันนี้
+    const dl = d => { const n = String(Number(d.slice(8))); return (WD[n] || n) + ' ธ.ค.'; };
+    $('dayChips').innerHTML = days.length > 1 ? days.map(d => `<button class="chip${d === DAY ? ' on' : ''}" data-d="${d}">${esc(dl(d))}${d === tk ? ' (วันนี้)' : ''}</button>`).join('') + `<button class="chip${DAY === 'all' ? ' on' : ''}" data-d="all">ทุกวัน</button>` : '';
+    $('dayChips').classList.toggle('hide', days.length < 2);
+    const us = DAY === 'all' ? usAll : usAll.filter(u => u.day === DAY);
     const st = us.filter(u => u.started), done = st.filter(u => u.cby), ph = st.filter(u => u.photo);
     const sm = list.reduce((a, r) => a.concat((r.trip || {}).surveyMissing || []), []);
     $('tot').innerHTML = MODE === 'k'
@@ -380,6 +389,7 @@ function copyText(scope) {
 $('cpHome').onclick = () => copyText(FILTER === 'mine' ? 'mine' : FILTER === 'all' ? 'all' : 'g:' + FILTER.slice(1));
 $('cpRoom').onclick = () => copyText('r:' + ROOM.room);
 $('chips').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { FILTER = b.dataset.k; renderHome(); } };
+$('dayChips').onclick = e => { const b = e.target.closest('[data-d]'); if (b) { DAY = b.dataset.d; renderHome(); } };
 $('rooms').onclick = e => { const d = e.target.closest('[data-room]'); if (d) openRoom(d.dataset.room); };
 
 /* ---------- room ---------- */
