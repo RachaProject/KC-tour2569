@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ระบบทัศนศึกษา 2569</title>
+<script src="config.js"></script>
+<script src="gsr.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#1e7b4f;--g2:#e6f3ec;--r:#c0392b;--bg:#f3f6f4;--line:#d9e2dc;--ink:#14221a;--mut:#5d6f63;--y:#fff3cd;--yi:#7a5a00;--b:#2f6fb0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.5 Sarabun,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--g);color:#fff;padding:26px max(4vw,16px) 22px}
+header .in,main{max-width:1100px;margin:0 auto}
+header small{opacity:.9;font-size:14px}
+h1{margin:4px 0 2px;font-size:clamp(26px,4.4vw,38px);line-height:1.1;font-weight:800}
+main{padding:16px max(4vw,14px) 40px}
+.go{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:-34px 0 18px}
+.go a{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;text-decoration:none;color:var(--ink);box-shadow:0 6px 18px rgba(20,60,40,.08)}
+.go a:focus-visible{outline:3px solid #f3b61f}
+.go .ic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:var(--g2)}
+.go b{display:block;font-size:19px}.go span{color:var(--mut);font-size:14.5px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.panel h2{margin:0;font-size:20px}
+.panel .lead{color:var(--mut);font-size:14px;margin:2px 0 12px}
+.big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.big b{font-size:36px;line-height:1;color:var(--g)}.big span{color:var(--mut)}
+.bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#e5ebe7;margin:6px 0}
+.bar i{display:block}.o{background:var(--g)}.x{background:var(--r)}.l{background:var(--b)}
+.gr{border-top:1px solid #eef2ef;padding:8px 0}
+.gr summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center}
+.gr summary::-webkit-details-marker{display:none}
+.gr .lv{font-weight:800;font-size:17px}
+.gr .num{font-size:14px;color:var(--mut);white-space:nowrap;text-align:right}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:8px 0 4px 54px}
+.rm{border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:13.5px}
+.rm b{font-size:15px}.rm .bar{height:6px;margin:4px 0}
+.warn{color:var(--r);font-weight:700}
+.chip{display:inline-block;font-size:12px;padding:1px 7px;border-radius:999px;background:#eef1ef;color:var(--mut)}
+.chip.s{background:var(--y);color:var(--yi)}.chip.r{background:var(--g2);color:var(--g)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+footer{color:var(--mut);font-size:13.5px;margin-top:16px}
+@media(max-width:600px){.rooms{margin-left:0}}
+.hide{display:none!important}
+#ov .dh{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}#ov .dh>div{flex:1}#ov .dh h2{margin:2px 0;font-size:22px}#ov .dh .btn{width:auto;padding:0 14px;min-height:40px}
+#ov .kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+#ov .kt{background:#fff;border:1px solid #d9e2dc;border-radius:14px;padding:11px 13px}#ov .kl{font-size:13.5px;color:#5d6f63;font-weight:600}
+#ov .kv{font-size:32px;font-weight:700;line-height:1.15}#ov .kv span{font-size:15px;color:#5d6f63;font-weight:400;margin-left:3px}#ov .ks{font-size:12.5px;color:#5d6f63}
+#ov .kb{height:6px;border-radius:4px;background:#e5ebe7;margin-top:7px;overflow:hidden}#ov .kb i{display:block;height:6px;background:#1e7b4f}
+#ov .sec{margin:18px 0 8px;font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px}#ov .sec small{font-weight:400;color:#5d6f63;font-size:13px}
+#ov .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}#ov .grid2 .card{margin:0}
+#ov table{width:100%;border-collapse:collapse;font-size:14.5px}#ov th{text-align:left;font-weight:600;color:#5d6f63;font-size:13px;padding:4px 6px;border-bottom:1px solid #e3e9e5}
+#ov td{padding:7px 6px;border-bottom:1px solid #f0f3f1;vertical-align:middle}#ov td.n{text-align:right;white-space:nowrap}
+#ov .sb{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#e5ebe7;min-width:90px;gap:2px}#ov .sb i{display:block;height:10px}
+#ov .lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:#5d6f63;margin-top:6px}#ov .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+#ov .days{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+#ov .day{background:#fff;border:1px solid #d9e2dc;border-radius:14px;padding:11px 13px}#ov .day.now{border:2px solid #1e7b4f}#ov .day.fut{opacity:.6}
+#ov .day .dt{display:flex;align-items:baseline;gap:6px}#ov .day .dt b{font-size:28px;color:#1e7b4f;line-height:1}#ov .day .tag{margin-left:auto;font-size:12px;border-radius:999px;padding:1px 8px;background:#eef1ef;color:#5d6f63}
+#ov .day .tag.on{background:#1e7b4f;color:#fff}#ov .day .row{display:flex;justify-content:space-between;font-size:14px;margin-top:5px}#ov .day .pb{height:6px;border-radius:4px;background:#e5ebe7;margin-top:3px;overflow:hidden}#ov .day .pb i{display:block;height:6px;background:#1e7b4f}
+#ov .day .pend{font-size:12.5px;color:#8a5a00;margin-top:6px}
+#ov .br{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 44px;gap:8px;align-items:center;padding:4px 0;font-size:14px}
+#ov .bt{position:relative;height:12px;background:#eef2ef;border-radius:4px}#ov .bf{position:absolute;left:0;top:0;bottom:0;background:#1e7b4f;border-radius:0 4px 4px 0;min-width:3px}#ov .bv{text-align:right;font-weight:700}
+#ov .pill{display:inline-block;border-radius:999px;padding:0 8px;font-size:12.5px;font-weight:700;background:#e6f3ec}
+#ov .card{background:#fff;border:1px solid #d9e2dc;border-radius:16px;padding:14px 16px}#ov .hint{color:#5d6f63;font-size:13.5px}
+#ov .oh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:4px 0 10px}#ov .oh h2{margin:0;font-size:22px}
+@media (max-width:520px){#ov .card{overflow-x:auto}#ov table{font-size:13px}#ov td,#ov th{padding:6px 3px}#ov .sb{min-width:44px}}
+.dtl{margin:22px 0 8px;font-size:18px;font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="in"><small id="sch">โรงเรียนกุดชุมวิทยาคม</small><h1>ระบบทัศนศึกษา ปีการศึกษา 2569</h1><small id="ttl"></small></div></header>
+<main>
+  <div class="go">
+    <a id="aStu" href="student.html"><span class="ic">📒</span><span><b>นักเรียน</b><span>ส่งบันทึกการเข้าร่วมกิจกรรม (รูป + สิ่งที่ได้เรียนรู้) · ไม่ได้ไป: ส่งงานศึกษาค้นคว้าออนไลน์</span></span></a>
+    <a href="teacher.html"><span class="ic">🧑‍🏫</span><span><b>ครู</b><span>ยืนยันผู้ไป · ใบขออนุญาต · เช็กชื่อขึ้นรถ · รายงานครู · ติดตามนักเรียน · คัดลอกไป LINE</span></span></a>
+    <a id="aSv" href="survey.html"><span class="ic">📝</span><span><b>ครู · แบบประเมินความพึงพอใจ</b><span>สำหรับครูที่ไปทัศนศึกษา · เลือกชื่อแล้วตอบได้เลย</span></span></a>
+  </div>
+  <section id="ov" style="margin:4px 0 18px"><div class="oh"><h2>📈 ภาพรวมทัศนศึกษา</h2><span class="hint" id="ovAt"></span></div><div id="ovBody"><span class="hint">กำลังโหลดภาพรวม...</span></div></section>
+  <div class="dtl">รายละเอียดรายห้อง</div>
+  <section class="panel" id="pG" style="margin-bottom:14px"><h2>รายชื่อผู้ไป (ขั้นที่ 1)</h2><div class="lead" id="gLead"></div><div id="gBody">กำลังโหลด...</div>
+    <div class="legend"><span><i class="o"></i>ห้องที่ยืนยันรายชื่อแล้ว</span><span>ตัวเลข = ยอดไปที่ยืนยัน / ยอดแจ้งไปจากคิวรถ</span></div></section>
+  <div class="grid2">
+    <section class="panel" id="pC"><h2>ใบขออนุญาตผู้ปกครอง</h2><div class="lead" id="cLead"></div><div id="cBody">กำลังโหลด...</div>
+      <div class="legend"><span><i class="o"></i>อนุญาต</span><span><i class="x"></i>ไม่อนุญาต</span><span><i style="background:#e5ebe7"></i>ยังไม่ได้รับคืน</span></div></section>
+    <section class="panel" id="pL"><h2>บันทึกการเข้าร่วมกิจกรรม</h2><div class="lead" id="lLead"></div><div id="lBody">กำลังโหลด...</div>
+      <div class="legend"><span><i class="l"></i>ส่งบันทึกแล้ว</span><span>เทียบกับยอดแจ้งไปจากคิวรถ</span></div></section>
+  </div>
+  <footer id="upd"></footer>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = (a, b) => b ? Math.min(100, a / b * 100) : 0;
+const sum = (a, k) => a.reduce((s, x) => s + x[k], 0);
+const open = {};
+function draw(d) {
+  $('ttl').textContent = d.title || ''; $('sch').textContent = d.school || '';
+  const R = d.rooms, grades = [...new Set(R.map(r => r.room.split('/')[0]))];
+  const n = sum(R, 'n'), ok = sum(R, 'ok'), no = sum(R, 'no'), rep = sum(R, 'rep'), ls = sum(R, 'lsent');
+  const TV = R.filter(r => r.traveled), trep = sum(TV, 'rep');
+  $('cLead').textContent = 'กำหนดผู้ปกครองส่งคืน ' + (d.due || '-') + ' · ยอดแจ้งไปจากคิวรถ ' + rep + ' คน';
+  $('lLead').textContent = 'นักเรียนที่ไปส่งได้ตั้งแต่วันเดินทางของห้อง';
+  const sw = d.sw || {}, hd = (id, off) => $(id).classList.toggle('hide', !!off);
+  hd('aStu', !sw.log && !sw.online); hd('aSv', !sw.report); hd('pG', !sw.go); hd('pC', !sw.consent); hd('pL', !sw.log && !sw.online);
+  const grade = (g, mode) => {
+    const rr = R.filter(r => r.room.split('/')[0] === g);
+    const tv = rr.filter(r => r.traveled);
+    const a = { n: sum(rr, 'n'), ok: sum(rr, 'ok'), no: sum(rr, 'no'), rep: sum(rr, 'rep'), tgt: sum(rr, 'tgt'), ls: sum(rr, 'lsent'), trep: sum(tv, 'tgt'), wait: rr.length - tv.length };
+    const key = mode + g;
+    if (mode === 'g') {
+      const cf = rr.filter(r => r.gconf);
+      const hd = `<div class="bar"><i class="o" style="width:${pct(cf.length, rr.length)}%"></i></div>`;
+      const nm = `ยืนยันแล้ว ${cf.length}/${rr.length} ห้อง<br>ไป ${sum(cf, 'gn')} · แจ้งไป ${a.rep}`;
+      const rs = rr.map(r => `<div class="rm"><b>ม.${esc(r.room)}</b> <span class="chip ${r.gconf ? 'r' : ''}">${r.gconf ? 'ยืนยันแล้ว' : 'ยังไม่ยืนยัน'}</span>
+        <div class="bar"><i class="o" style="width:${r.gconf ? pct(r.gn, r.rep) : 0}%"></i></div>${r.gconf ? `ไป ${r.gn}/${r.rep}${r.gn !== r.rep ? ' <span class="warn">⚠️</span>' : ''}` : `แจ้งไป ${r.rep}`}</div>`).join('');
+      return `<details class="gr" data-k="${key}" ${open[key] ? 'open' : ''}><summary><span class="lv">ม.${g}</span><span>${hd}</span><span class="num">${nm}</span></summary><div class="rooms">${rs}</div></details>`;
+    }
+    const head = mode === 'c'
+      ? `<div class="bar"><i class="o" style="width:${pct(a.ok, a.n)}%"></i><i class="x" style="width:${pct(a.no, a.n)}%"></i></div>`
+      : `<div class="bar"><i class="l" style="width:${pct(a.ls, a.trep)}%"></i></div>`;
+    const num = mode === 'c' ? `ได้คืน ${a.ok + a.no}/${a.n}<br>อนุญาต ${a.ok} · ยอดไป ${a.tgt}`
+      : (a.trep ? `${a.ls}/${a.trep} · ${Math.round(pct(a.ls, a.trep))}%` : 'ยังไม่เดินทาง') + (a.wait && a.trep ? `<br>รอวันไป ${a.wait} ห้อง` : '');
+    const rooms = rr.map(r => {
+      if (mode === 'c') {
+        const done = r.status && r.status !== 'ยังไม่ส่ง', st = done ? 'r' : '';
+        const bad = r.tgt && (r.ok > r.tgt || (r.blank === 0 && r.ok !== r.tgt));
+        return `<div class="rm"><b>ม.${esc(r.room)}</b> <span class="chip ${st}">${done ? 'บันทึกครบแล้ว' : 'ยังบันทึกไม่ครบ'}</span>
+          <div class="bar"><i class="o" style="width:${pct(r.ok, r.n)}%"></i><i class="x" style="width:${pct(r.no, r.n)}%"></i></div>
+          คืน ${r.ok + r.no}/${r.n} · อนุญาต ${r.ok}/${r.tgt}${bad ? ' <span class="warn">⚠️</span>' : ''}</div>`;
+      }
+      return `<div class="rm"${r.traveled ? '' : ' style="opacity:.6"'}><b>ม.${esc(r.room)}</b> <span class="chip">ไป ${esc(r.date)} ธ.ค.</span>
+        <div class="bar"><i class="l" style="width:${pct(r.lsent, r.tgt)}%"></i></div>${r.traveled ? `ส่งแล้ว ${r.lsent}/${r.tgt}` : 'ยังไม่ถึงวันไป'}</div>`;
+    }).join('');
+    return `<details class="gr" data-k="${key}" ${open[key] ? 'open' : ''}><summary><span class="lv">ม.${g}</span><span>${head}</span><span class="num">${num}</span></summary><div class="rooms">${rooms}</div></details>`;
+  };
+  const CF = R.filter(r => r.gconf);
+  $('gLead').textContent = 'ยืนยันรายชื่อผู้ไปภายใน ' + (d.goDue || '-') + ' · ห้องที่แยกคัน เลือกคันภายในวันเดียวกัน ไม่เลือกระบบแบ่งให้ตามเลขที่';
+  $('gBody').innerHTML = `<div class="big"><b>${CF.length}/${R.length}</b><span>ห้องยืนยันรายชื่อแล้ว · ไป ${sum(CF, 'gn')} คน (ยอดแจ้งไปของห้องที่ยืนยันแล้ว ${sum(CF, 'rep')} · ทั้งหมด ${rep})</span></div>` + grades.map(g => grade(g, 'g')).join('');
+  $('cBody').innerHTML = `<div class="big"><b>${n ? Math.round((ok + no) / n * 100) : 0}%</b><span>ได้รับคืนแล้ว ${ok + no} จาก ${n} คน · อนุญาต ${ok} · ไม่อนุญาต ${no}</span></div>` + grades.map(g => grade(g, 'c')).join('');
+  $('lBody').innerHTML = `<div class="big"><b style="color:var(--b)">${trep ? Math.round(ls / trep * 100) : 0}%</b><span>ส่งแล้ว ${ls} จาก ${trep} คน (ยอดแจ้งไปของห้องที่เดินทางแล้ว ${TV.length}/${R.length} ห้อง)</span></div>` + grades.map(g => grade(g, 'l')).join('');
+  $('upd').textContent = 'ข้อมูลล่าสุด ' + d.updated + ' น. · แสดงเฉพาะตัวเลข ไม่แสดงชื่อนักเรียน · แตะชั้นเพื่อดูรายห้อง · หน้านี้อัปเดตเองทุก 2 นาที';
+}
+document.addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.k) open[e.target.dataset.k] = e.target.open; }, true);
+function load() { google.script.run.withSuccessHandler(draw).withFailureHandler(e => { $('cBody').textContent = 'โหลดไม่สำเร็จ: ' + e.message; }).getDashboard(); }
+load(); setInterval(load, 120000);
+}
+</script>
+<script>
+/* ---------- แดชบอร์ดภาพรวม (สาธารณะ: ไม่มีชื่อนักเรียน/ครู) ---------- */
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wdOf = k => { const p = String(k || '').split('-').map(Number); return p.length === 3 ? ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'][new Date(p[0], p[1] - 1, p[2]).getDay()] : ''; };
+function drawOv(d) {
+  const P = (a, b) => b ? Math.round(a / b * 100) : 0, S = (a, k) => a.reduce((n, x) => n + (x[k] || 0), 0);
+  $('ovAt').textContent = 'ข้อมูล ณ ' + d.at + ' · อัปเดตเองทุก 1 นาที';
+  const C = { ok: '#1e7b4f', no: '#c0392b', wait: '#cfd8d2', late: '#d4a017', on: '#2f6fb0' };
+  const tile = (l, v, u, s, p) => `<div class="kt"><div class="kl">${l}</div><div class="kv">${v}<span>${u || ''}</span></div><div class="ks">${s || ''}</div>${p == null ? '' : `<div class="kb"><i style="width:${Math.min(100, p)}%"></i></div>`}</div>`;
+  const conf = S(d.pre, 'conf'), go = S(d.pre, 'go'), n = S(d.pre, 'n'), ok = S(d.pre, 'ok'), no = S(d.pre, 'no');
+  const started = d.days.filter(x => x.started), uS = S(started, 'units'), ck = S(started, 'checked'), ph = S(started, 'photo');
+  const pg = S(d.post, 'goers'), ps = S(d.post, 'sent'), pl = S(d.post, 'late'), po = S(d.post, 'onl'), pos = S(d.post, 'onSent');
+  const st = d.sat.stu, te = d.sat.tch;
+  const lv = t => t && t.lv && t.lv !== '-' ? `<span class="pill">${esc(t.lv)}</span>` : 'ยังไม่มีผู้ตอบ';
+  const bar = (rows, lab) => rows.map((r, i) => { const m = r.mean === '-' ? 0 : Number(r.mean);
+    return `<div class="br" title="${esc(lab(r, i))} · x̄ ${r.mean} · S.D. ${r.sd}"><div>${esc(lab(r, i))}</div><div class="bt">${m ? `<div class="bf" style="width:${(m - 1) / 4 * 100}%"></div>` : ''}</div><div class="bv">${r.mean}</div></div>`; }).join('');
+  $('ovBody').dataset.ok = 1; $('ovBody').innerHTML = `<div class="kg">
+      ${tile('ยืนยันผู้ไปแล้ว', conf, '/ ' + d.totalRooms + ' ห้อง', 'ยอดไป ' + go + ' คน', P(conf, d.totalRooms))}
+      ${tile('ใบขออนุญาตได้คืน', P(ok + no, n), '%', 'อนุญาต ' + ok + ' · ไม่อนุญาต ' + no, P(ok + no, n))}
+      ${tile('เดินทางแล้ว', started.length, '/ ' + d.days.length + ' วัน', 'เช็กชื่อ ' + ck + '/' + uS + ' · รูปรวม ' + ph + '/' + uS, P(started.length, d.days.length))}
+      ${tile('ส่งบันทึกแล้ว', ps, '/ ' + pg + ' คน', P(ps, pg) + '%' + (pl ? ' · ส่งช้า ' + pl : '') + ' (ห้องที่เดินทางแล้ว)', P(ps, pg))}
+      ${tile('งานออนไลน์ (ไม่ได้ไป)', pos, '/ ' + po + ' คน', P(pos, po) + '%', P(pos, po))}
+      ${tile('ความพึงพอใจนักเรียน', st.total.mean, '/ 5', lv(st.total) + ' · ' + st.n + ' คน', null)}
+      ${tile('ความพึงพอใจครู', te.total.mean, '/ 5', lv(te.total) + ' · ' + te.n + ' คน', null)}</div>
+
+    <div class="sec">① ก่อนเดินทาง <small>ยืนยันผู้ไป · ใบขออนุญาตผู้ปกครอง</small></div>
+    <div class="card"><table><tr><th>ชั้น</th><th class="n">ยืนยันผู้ไป</th><th class="n">ยอดไป</th><th>ใบขออนุญาต</th><th class="n">อนุญาต</th><th class="n">ไม่อนุญาต</th><th class="n">ค้าง</th></tr>
+      ${d.pre.map(r => `<tr><td><b>ม.${r.g}</b></td><td class="n">${r.conf}/${r.rooms}${r.conf < r.rooms ? ' <span class="warn">⚠️</span>' : ''}</td><td class="n">${r.go}</td>
+        <td><div class="sb" title="อนุญาต ${r.ok} · ไม่อนุญาต ${r.no} · ยังไม่ได้รับ ${r.blank}"><i style="width:${P(r.ok, r.n)}%;background:${C.ok}"></i><i style="width:${P(r.no, r.n)}%;background:${C.no}"></i></div></td>
+        <td class="n">${r.ok}</td><td class="n">${r.no}</td><td class="n">${r.blank ? '<b class="warn">' + r.blank + '</b>' : 0}</td></tr>`).join('')}
+      <tr><td><b>รวม</b></td><td class="n"><b>${conf}/${d.totalRooms}</b></td><td class="n"><b>${go}</b></td><td></td><td class="n"><b>${ok}</b></td><td class="n"><b>${no}</b></td><td class="n"><b>${S(d.pre, 'blank')}</b></td></tr></table>
+      <div class="lg"><span><i style="background:${C.ok}"></i>อนุญาต</span><span><i style="background:${C.no}"></i>ไม่อนุญาต</span><span><i style="background:${C.wait}"></i>ยังไม่ได้รับ</span></div></div>
+
+    <div class="sec">② วันเดินทาง <small>เช็กชื่อขึ้นรถ · รูปรวม · ครูผู้ควบคุม</small></div>
+    <div class="days">${d.days.map(x => `<div class="day${x.today ? ' now' : ''}${x.started ? '' : ' fut'}">
+        <div class="dt"><b>${x.dn}</b><span>${esc(wdOf(x.day))}</span><span class="tag${x.today ? ' on' : ''}">${x.today ? 'วันนี้' : x.started ? 'ไปแล้ว' : 'ยังไม่ถึง'}</span></div>
+        <div class="hint">ม.${x.grades.join(', ม.')} · ${x.units} ห้อง · นักเรียน ${x.n} · ครู ${x.teachers}</div>
+        ${x.started ? `<div class="row"><span>เช็กชื่อ</span><b>${x.checked}/${x.units}</b></div><div class="pb"><i style="width:${P(x.checked, x.units)}%"></i></div>
+          <div class="row"><span>มา / ขาด / ลา</span><b>${x.mo} / ${x.ab} / ${x.la}</b></div>
+          <div class="row"><span>รูปรวม</span><b>${x.photo}/${x.units}</b></div><div class="pb"><i style="width:${P(x.photo, x.units)}%"></i></div>
+          ${x.noCheck.length ? `<div class="pend">⏳ ยังไม่เช็กชื่อ: ม.${x.noCheck.join(', ม.')}</div>` : ''}${x.noPhoto.length ? `<div class="pend">📷 ยังไม่ส่งรูป: ม.${x.noPhoto.join(', ม.')}</div>` : ''}` : ''}</div>`).join('')}</div>
+
+    <div class="sec">③ หลังเดินทาง <small>ส่งบันทึก (นักเรียนที่ไป) · งานออนไลน์ (นักเรียนที่ไม่ได้ไป) · เฉพาะห้องที่เดินทางแล้ว</small></div>
+    <div class="grid2"><div class="card">${d.post.length ? `<table><tr><th>ชั้น</th><th>ส่งบันทึก</th><th class="n">ส่ง/ไป</th><th class="n">ช้า</th><th class="n">ออนไลน์</th></tr>
+      ${d.post.map(r => `<tr><td><b>ม.${r.g}</b> <span class="hint">${r.rooms} ห้อง</span></td><td><div class="sb"><i style="width:${P(r.sent - r.late, r.goers)}%;background:${C.ok}"></i><i style="width:${P(r.late, r.goers)}%;background:${C.late}"></i></div></td>
+        <td class="n">${r.sent}/${r.goers}</td><td class="n">${r.late || '-'}</td><td class="n">${r.onSent}/${r.onl}</td></tr>`).join('')}</table>
+      <div class="lg"><span><i style="background:${C.ok}"></i>ส่งตรงเวลา</span><span><i style="background:${C.late}"></i>ส่งช้า</span><span><i style="background:${C.wait}"></i>ยังไม่ส่ง</span></div>` : '<div class="hint">ยังไม่มีห้องที่เดินทางแล้ว</div>'}</div>
+      <div class="card"><b>ห้องที่ยังส่งน้อย</b> <span class="hint">(บันทึก + งานออนไลน์)</span>${d.lagging.length ? `<table style="margin-top:6px">${d.lagging.map(r => `<tr><td>ม.${esc(r.room)}</td><td style="width:45%"><div class="sb"><i style="width:${r.pct}%;background:${C.ok}"></i></div></td><td class="n">${r.sent + r.onSent}/${r.goers + r.onl}</td><td class="n hint">${r.overdue ? '<span class="warn">เลยกำหนด</span>' : 'ถึง ' + esc(r.due.replace(/ 2569$/, ''))}</td></tr>`).join('')}</table>` : '<div class="hint">-</div>'}</div></div>
+
+    <div class="sec">④ ความพึงพอใจ <small>คะแนนเฉลี่ย 1–5</small></div>
+    <div class="grid2"><div class="card"><b>🎒 นักเรียน</b> <span class="hint">${st.n} คน · รวม ${st.total.mean}</span> ${lv(st.total)}<div style="margin-top:6px">${st.n ? bar(st.rows, (r, i) => (i + 1) + '. ' + r.q) : '<div class="hint">ยังไม่มีผู้ตอบ</div>'}</div></div>
+      <div class="card"><b>🧑‍🏫 ครูผู้ควบคุม</b> <span class="hint">${te.n}/${te.eligible} คน · รวม ${te.total.mean}</span> ${lv(te.total)}<div style="margin-top:6px">${te.n ? bar(te.rows, (r, i) => (i + 1) + '. ' + r.q) : '<div class="hint">ยังไม่มีผู้ตอบ</div>'}</div></div></div>`;
+}
+function loadOv() { google.script.run.withSuccessHandler(drawOv).withFailureHandler(e => { if (!$('ovBody').dataset.ok) $('ovBody').textContent = 'โหลดภาพรวมไม่สำเร็จ: ' + (e && e.message || e); }).getPublicOverview(); }
+loadOv(); setInterval(loadOv, 60000);
+}
+</script>
+</body>
+</html>
