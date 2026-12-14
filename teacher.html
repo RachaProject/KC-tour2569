@@ -118,7 +118,8 @@ textarea.cp{width:100%;min-height:220px;font:13px/1.4 monospace;padding:8px;bord
         <div class="swr"><span>④ รายงานครู (รูป+แบบประเมิน)</span><button class="btn sec" data-sw="report"></button></div>
         <div class="swr"><span>⑤ นักเรียนส่งบันทึกกิจกรรม</span><button class="btn sec" data-sw="log"></button></div>
         <div class="swr"><span>⑤ งานศึกษาค้นคว้าออนไลน์</span><button class="btn sec" data-sw="online"></button></div>
-        <div class="hint">เลือกคันรถปิดเองตามกำหนด · ③ ④ ทำได้ตั้งแต่วันเดินทางของห้อง</div></div>
+        <div class="hint">เลือกคันรถปิดเองตามกำหนด · ③ ④ ทำได้ตั้งแต่วันเดินทางของห้อง</div>
+        <button class="btn w" id="schBtn" style="margin-top:10px">🗓 จัดการกำหนดการ (วันเดินทาง · คันรถ · สถานที่ · ครูผู้ควบคุม)</button></div>
       <details id="rsBox" class="hide" style="margin-top:6px"><summary class="hint">🔑 รีเซ็ตรหัสผ่านครู (ลืมรหัส)</summary>
         <div class="hint" style="margin-top:6px">ข้อมูลที่ครูคนนั้นบันทึกไว้ไม่หาย · เข้าระบบครั้งถัดไปจะให้ตั้งรหัสใหม่</div>
         <div class="ac"><input id="rsName" placeholder="พิมพ์ชื่อครู" autocomplete="off" style="margin-top:6px"><div class="acl hide" id="rsList"></div></div>
@@ -188,6 +189,15 @@ textarea.cp{width:100%;min-height:220px;font:13px/1.4 monospace;padding:8px;bord
       </details>
     </div>
   </div>
+  <!-- จัดการกำหนดการ (หัวหน้ากิจกรรม) -->
+  <div id="vSched" class="hide">
+    <button class="btn sec" id="schBack" style="margin-bottom:10px">← กลับ</button>
+    <div class="card" style="padding:12px 16px"><h2 style="margin:0">🗓 จัดการกำหนดการ</h2>
+      <div class="hint">แก้แล้วกด “บันทึก” ด้านล่าง · ระบบปรับวันเดินทางของห้อง กำหนดส่ง หน้านักเรียน ข้อความ LINE ให้เอง · ทุกการแก้บันทึกไว้ในชีต “บันทึกการใช้งาน”</div></div>
+    <div class="mode" id="schTab" style="grid-template-columns:repeat(4,1fr)"><button data-t="b" class="on">วันเดินทาง<br>คันรถ</button><button data-t="s">สถานที่</button><button data-t="t">ครู<br>ผู้ควบคุม</button><button data-t="o">ค่าตั้ง</button></div>
+    <div class="chips" id="schG"></div>
+    <div id="schBody"></div>
+  </div>
 </div>
 <div class="save" id="saveBar"><div class="in"><span id="dirtyTxt" style="flex:1"></span><button class="btn sec" id="undoBtn">ยกเลิก</button><button class="btn" id="saveBtn">บันทึก</button></div></div>
 <div id="modal"><div class="box"><div id="mTxt" style="margin-bottom:14px"></div><div class="acts" style="justify-content:flex-end"><button class="btn sec" id="mNo">ยกเลิก</button><button class="btn" id="mYes">ยืนยัน</button></div></div></div>
@@ -198,7 +208,7 @@ textarea.cp{width:100%;min-height:220px;font:13px/1.4 monospace;padding:8px;bord
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ST = { NONE:'ยังไม่ส่ง', SENT:'ครูที่ปรึกษาส่งแล้ว', RECV:'หัวหน้าระดับรับแล้ว' };
-const WD = { '14':'จันทร์ 14', '15':'อังคาร 15', '17':'พฤหัสบดี 17', '18':'ศุกร์ 18', '21':'จันทร์ 21' };
+const WD = new Proxy({}, { get: (_, k) => { const n = Number(k); return n >= 1 && n <= 31 ? ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'][new Date(2026, 11, n).getDay()] + ' ' + n : undefined; } });   // วันในสัปดาห์ของ ธ.ค. 2569 คำนวณเอง
 let DAY = null;   // ตัวกรองวัน (เช็กชื่อ/รายงานครู): 'yyyy-MM-dd' หรือ 'all'
 let TOKEN = null, HOME = null, ROOM = null, FILTER = null, EDIT = {}, MODE = 'g', SPLIT = {}, GEDIT = {}, GOPEN = false;
 const store = { get(){ try { return localStorage.getItem('tsk_tok'); } catch(e){ return null; } },
@@ -207,15 +217,15 @@ const store = { get(){ try { return localStorage.getItem('tsk_tok'); } catch(e){
 function call(fn, args, ok, quiet) {   // quiet = โหลดเบื้องหลัง ไม่บังหน้าจอ
   if (!quiet) $('busy').style.display = 'flex';
   google.script.run.withSuccessHandler(r => { $('busy').style.display = 'none';
-      try { ok(r); } catch (err) { console.error(err); if (['vLogin', 'vHome', 'vRoom'].every(x => $(x).classList.contains('hide'))) show('vHome'); ask('หน้าเว็บแสดงผลไม่สำเร็จ: ' + esc(err.message) + '<br><span class="hint">ลองรีเฟรชหน้า ถ้ายังไม่ได้ แจ้งหัวหน้ากิจกรรม</span>', null); } })
+      try { ok(r); } catch (err) { console.error(err); if (['vLogin', 'vHome', 'vRoom', 'vSched'].every(x => $(x).classList.contains('hide'))) show('vHome'); ask('หน้าเว็บแสดงผลไม่สำเร็จ: ' + esc(err.message) + '<br><span class="hint">ลองรีเฟรชหน้า ถ้ายังไม่ได้ แจ้งหัวหน้ากิจกรรม</span>', null); } })
     .withFailureHandler(e => {
       $('busy').style.display = 'none';
       if (String(e.message).indexOf('SESSION') >= 0) { store.set(null); TOKEN = null; showLogin('หมดเวลาการใช้งาน กรุณาเข้าระบบใหม่'); return; }
-      if (['vLogin', 'vHome', 'vRoom'].every(x => $(x).classList.contains('hide'))) { showLogin('โหลดข้อมูลไม่สำเร็จ: ' + e.message); return; }
+      if (['vLogin', 'vHome', 'vRoom', 'vSched'].every(x => $(x).classList.contains('hide'))) { showLogin('โหลดข้อมูลไม่สำเร็จ: ' + e.message); return; }
       ask(esc(e.message), null);
     })[fn].apply(null, args);
 }
-function show(v) { ['vLogin','vHome','vRoom'].forEach(x => $(x).classList.toggle('hide', x !== v)); $('outBtn').classList.toggle('hide', v === 'vLogin'); window.scrollTo(0, 0); }
+function show(v) { ['vLogin','vHome','vRoom','vSched'].forEach(x => $(x).classList.toggle('hide', x !== v)); $('outBtn').classList.toggle('hide', v === 'vLogin'); window.scrollTo(0, 0); }
 function ask(html, yes) {
   $('mTxt').innerHTML = html; $('modal').style.display = 'flex'; $('mYes').disabled = false;
   $('mNo').classList.toggle('hide', !yes); $('mYes').textContent = yes ? 'ยืนยัน' : 'ตกลง';
@@ -706,6 +716,129 @@ function renderSvHome() {
     <details${sv.required && !sv.done ? ' open' : ''}><summary class="hint">${sv.done ? 'แก้คำตอบ' : 'ทำแบบประเมิน'}</summary>${surveyHtml(h.tq, 'hs')}</details>`;
   svBind(box, h.tq, st => { HOME.survey = st; renderSvHome(); ask('✅ ส่งแบบประเมินแล้ว ขอบคุณครับ', null); });
 }
+
+/* ---------- จัดการกำหนดการ (หัวหน้ากิจกรรม) ---------- */
+let SCH = null, SCT = 'b', SCG = 'all', SCE = {}, SCD = {}, SCN = [];
+const TH_WD = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'], TH_MO = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const dTh = s => { if (!s) return 'ยังไม่ระบุวัน'; const [y, m, d] = s.split('-').map(Number); return TH_WD[new Date(y, m - 1, d).getDay()] + ' ' + d + ' ' + TH_MO[m - 1]; };
+function openSched() { call('getSchedule', [TOKEN], d => { SCH = d; schReset(); show('vSched'); renderSched(); }); }
+function schReset() { SCE = {}; SCD = {}; SCN = []; }
+function schDirty() { return Object.keys(SCE).length + Object.keys(SCD).length + SCN.length; }
+const schSrc = { b: () => SCH.buses, s: () => SCH.sites, t: () => SCH.tlist };
+function schRow(k) { if (k[0] === 'n') return SCN[+k.slice(1)]; const t = k[0], o = schSrc[t]().find(x => x.row === +k.slice(1)); return Object.assign({}, o, SCE[k] || {}); }
+function schSet(k, f, v) {
+  if (k[0] === 'n') { SCN[+k.slice(1)][f] = v; return; }
+  const o = schSrc[k[0]]().find(x => x.row === +k.slice(1)), e = Object.assign({}, SCE[k] || {}); e[f] = v;
+  Object.keys(e).forEach(x => { if (String(e[x]) === String(o[x] == null ? '' : o[x])) delete e[x]; });
+  if (Object.keys(e).length) SCE[k] = e; else delete SCE[k];
+}
+const inp = (k, f, v, a) => `<input data-k="${k}" data-f="${f}" value="${esc(v == null ? '' : v)}" ${a || ''}>`;
+const gOk = g => SCG === 'all' || String(g) === SCG;
+function renderSched() {
+  document.querySelectorAll('#schTab button').forEach(b => b.classList.toggle('on', b.dataset.t === SCT));
+  const gs = [1, 2, 3, 4, 5, 6];
+  $('schG').classList.toggle('hide', SCT === 'o');
+  $('schG').innerHTML = `<button class="chip${SCG === 'all' ? ' on' : ''}" data-g="all">ทุกชั้น</button>` + gs.map(g => `<button class="chip${SCG === String(g) ? ' on' : ''}" data-g="${g}">ม.${g}</button>`).join('');
+  const B = $('schBody'), n = schDirty();
+  const bar = `<div class="save on" style="position:sticky;bottom:0;margin:12px -14px 0;border-radius:12px 12px 0 0"><div class="in"><span style="flex:1">${n ? '<b>แก้ไข ' + n + ' รายการ</b> ยังไม่ได้บันทึก' : '<span class="hint">ยังไม่มีการแก้ไข</span>'}</span><button class="btn sec" id="schUndo" ${n ? '' : 'disabled'}>ยกเลิก</button><button class="btn" id="schSave" ${n ? '' : 'disabled'}>บันทึก</button></div></div>`;
+  if (SCT === 'b') {
+    const rows = SCH.buses.filter(b => !SCD['b' + b.row]).map(b => schRow('b' + b.row)).concat(SCN.map((x, i) => Object.assign({ _k: 'n' + i }, x)))
+      .map(r => Object.assign({ _k: r._k || 'b' + r.row }, r)).filter(r => gOk(r.grade));
+    const days = [...new Set(rows.map(r => r.date || ''))].sort((a, b) => (a || '9') < (b || '9') ? -1 : 1);
+    B.innerHTML = `<div class="card"><b>เลื่อนวันเดินทาง</b><div class="hint">ติ๊กแถวที่จะย้าย (หรือกด “เลือกทั้งวัน”) แล้วเลือกวันใหม่ กด “ย้าย” · ห้องที่ไปหลายวัน ระบบใช้วันแรกเป็นวันเดินทางของห้อง</div>
+      <div class="row" style="display:flex;gap:8px;margin-top:8px"><input type="date" id="schTo" value="2026-12-14"><button class="btn" id="schMove" style="white-space:nowrap">ย้ายแถวที่เลือก</button></div></div>`
+      + days.map(d => `<div class="unit"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>🗓 ${esc(dTh(d))}</b><button class="btn sec" data-pickday="${d}" style="min-height:32px;font-size:13px">เลือกทั้งวัน</button></div>`
+        + rows.filter(r => (r.date || '') === d).sort((a, b) => a.grade - b.grade || a.bus - b.bus || String(a.room).localeCompare(String(b.room))).map(r => {
+          const k = r._k, dirty = k[0] === 'n' || SCE[k], ri = (SCH.rooms.find(x => x.room === r.room) || {}), used = (ri.checked || []).length || ri.lsent || ri.onSent;
+          return `<div class="stu${dirty ? ' dirty' : ''}" style="grid-template-columns:28px minmax(0,1fr) 40px;align-items:start">
+            <input type="checkbox" data-sel="${k}" style="width:22px;height:22px;margin-top:8px">
+            <div><div style="display:grid;grid-template-columns:1.6fr .7fr .7fr 1fr .8fr .7fr;gap:4px">
+              ${inp(k, 'date', r.date, 'type="date" title="วันเดินทาง"')}${inp(k, 'grade', r.grade, 'type="number" min="1" max="6" title="ชั้น" placeholder="ชั้น"')}${inp(k, 'bus', r.bus || '', 'type="number" min="0" title="คันที่" placeholder="คัน"')}
+              ${inp(k, 'room', r.room, 'title="ห้อง" placeholder="ห้อง 6/1"')}${inp(k, 'cnt', r.cnt, 'type="number" min="0" title="ยอดแจ้ง" placeholder="ยอด"')}${inp(k, 'part', r.part, 'type="number" min="0" title="ส่วนที่ (0 = ไม่แยก)" placeholder="ส่วน"')}</div>
+              <div class="hint" style="font-size:12px">วันที่ · ชั้น · คัน · ห้อง · ยอดแจ้ง · ส่วน${used ? ' · <span class="warn">มีเช็กชื่อ/ส่งงานแล้ว</span>' : ''}</div>
+              <div style="display:grid;grid-template-columns:1fr 2fr;gap:4px;margin-top:4px">${inp(k, 'signer', r.signer, 'placeholder="ครูที่ปรึกษาลงนาม" list="schTN"')}${inp(k, 'teachers', r.teachers, 'placeholder="ครูประจำคัน (คั่นด้วย ,)"')}</div></div>
+            <button class="btn red" data-del="${k}" title="ลบแถว" style="min-height:36px;padding:0 8px">🗑</button></div>`; }).join('') + '</div>').join('')
+      + `<button class="btn sec w" id="schAddB">+ เพิ่มคัน / ห้อง</button>`
+      + (Object.keys(SCD).length ? `<div class="hint" style="margin-top:6px">จะลบ ${Object.keys(SCD).length} แถวเมื่อกดบันทึก</div>` : '') + bar;
+  } else if (SCT === 's') {
+    const dayOf = g => [...new Set(SCH.buses.filter(b => b.grade === g && b.date).map(b => b.date))].sort();
+    B.innerHTML = `<div class="card hint">แก้ชื่อ ลิงก์ และ “ไม่ต้องรายงาน” ได้ · <b>ลบสถานที่ไม่ได้</b> (คำตอบของนักเรียนผูกกับลำดับ) ถ้าไม่ไปแล้ว ให้กด “ไม่ต้องรายงาน: ทุกวัน” · แต่ละชั้นมีได้สูงสุด ${SCH.maxSites} แห่ง</div>`
+      + gs.filter(g => gOk(g)).map(g => {
+        const list = SCH.sites.filter(x => x.grade === g).sort((a, b) => a.order - b.order).map(x => Object.assign({ _k: 's' + x.row }, schRow('s' + x.row)))
+          .concat(SCN.map((x, i) => Object.assign({ _k: 'n' + i }, x)).filter(x => x.grade === g)), dd = dayOf(g);
+        return `<div class="unit"><b>ม.${g}</b> <span class="hint">ไปวันที่ ${dd.map(d => esc(dTh(d))).join(', ') || '-'}</span>`
+          + list.map((x, i) => { const k = x._k, sk = String(x.skip || ''), on = t => sk.split(',').indexOf(t) >= 0 || (t === 'ทุกวัน' && sk === 'ทุกวัน');
+            return `<div class="stu${k[0] === 'n' || SCE[k] ? ' dirty' : ''}" style="grid-template-columns:30px minmax(0,1fr)"><span class="no">${x.order || i + 1}</span><div>
+              ${inp(k, 'name', x.name, 'placeholder="ชื่อสถานที่"')}
+              <textarea data-k="${k}" data-f="links" rows="2" placeholder="ลิงก์ให้นักเรียนศึกษา 1 บรรทัดต่อ 1 ลิงก์" style="width:100%;font:13px/1.4 inherit;padding:6px 8px;border:1px solid #c7d3cb;border-radius:8px;margin-top:4px">${esc(x.links)}</textarea>
+              <div class="hint" style="margin-top:4px">ไม่ต้องรายงาน: <span class="seg" style="display:inline-flex;flex-wrap:wrap">${['ทุกวัน'].concat(dd.map(d => String(+d.slice(8)))).map(t =>
+                `<button type="button" class="${on(t) ? 'b on' : 'b'}" data-skip="${k}" data-v="${t}" style="min-height:30px">${t === 'ทุกวัน' ? 'ทุกวัน' : 'วันที่ ' + t}</button>`).join('')}</span>
+                ${sk ? `<span class="warn">→ ${esc(sk === 'ทุกวัน' ? 'ไม่ต้องรายงานทุกวัน' : 'ไม่ต้องรายงานวันที่ ' + sk)}</span>` : '<span>· รายงานทุกวัน</span>'}</div></div></div>`; }).join('')
+          + (list.length < SCH.maxSites ? `<button class="btn sec" data-adds="${g}" style="min-height:34px;font-size:14px;margin-top:6px">+ เพิ่มสถานที่ ม.${g}</button>` : '') + '</div>';
+      }).join('') + bar;
+  } else if (SCT === 't') {
+    const rows = SCH.tlist.filter(t => !SCD['t' + t.row]).map(t => Object.assign({ _k: 't' + t.row }, schRow('t' + t.row))).concat(SCN.map((x, i) => Object.assign({ _k: 'n' + i }, x))).filter(t => gOk(t.grade))
+      .sort((a, b) => (a.day || 99) - (b.day || 99) || (a.grade || 9) - (b.grade || 9) || (a.bus || 0) - (b.bus || 0));
+    B.innerHTML = `<div class="card hint">รายชื่อครูที่ไปทัศนศึกษา ใช้กับแบบประเมินความพึงพอใจของครู · วันที่ = วันที่ของเดือนธันวาคม</div><div class="card">`
+      + rows.map(t => { const k = t._k; return `<div class="stu${k[0] === 'n' || SCE[k] ? ' dirty' : ''}" style="grid-template-columns:minmax(0,1fr) 40px">
+        <div style="display:grid;grid-template-columns:2.4fr .8fr .7fr .7fr;gap:4px">${inp(k, 'name', t.name, 'list="schTN" placeholder="ชื่อครู"')}${inp(k, 'day', t.day, 'type="number" min="1" max="31" placeholder="วันที่"')}${inp(k, 'grade', t.grade, 'type="number" min="1" max="6" placeholder="ชั้น"')}${inp(k, 'bus', t.bus, 'type="number" min="0" placeholder="คัน"')}</div>
+        <button class="btn red" data-del="${k}" style="min-height:36px;padding:0 8px">🗑</button></div>`; }).join('') + '<div class="hint" style="font-size:12px">ชื่อ · วันที่ · ชั้น · คัน</div></div>'
+      + `<button class="btn sec w" id="schAddT">+ เพิ่มครูผู้ควบคุม</button>` + bar;
+  } else {
+    B.innerHTML = `<div class="card"><label>ส่งบันทึก/งานออนไลน์ได้ภายในกี่วันหลังวันเดินทาง (เลยกำหนด = ส่งช้า)</label><input id="schDays" type="number" min="1" max="60" value="${esc(SCH.settings.days)}">
+      <label>เวลาเช็กชื่อขึ้นรถ (ใช้ในข้อความทวง)</label><input id="schChk" value="${esc(SCH.settings.check)}" placeholder="09.00">
+      <button class="btn w" id="schSaveO">บันทึกค่าตั้ง</button></div>`;
+  }
+  B.insertAdjacentHTML('beforeend', `<datalist id="schTN">${(SCH.teachers || []).map(n => `<option value="${esc(n)}">`).join('')}</datalist>`);
+}
+$('schBody').addEventListener('input', e => { const t = e.target, k = t.dataset.k; if (!k) return; schSet(k, t.dataset.f, t.value); t.closest('.stu') && t.closest('.stu').classList.add('dirty'); schBarOnly(); });
+function schBarOnly() { const n = schDirty(), b = $('schSave'), u = $('schUndo'); if (!b) return; b.disabled = !n; u.disabled = !n; b.closest('.in').querySelector('span').innerHTML = n ? '<b>แก้ไข ' + n + ' รายการ</b> ยังไม่ได้บันทึก' : '<span class="hint">ยังไม่มีการแก้ไข</span>'; }
+$('schBody').addEventListener('click', e => {
+  const t = e.target;
+  if (t.dataset.pickday !== undefined) { const d = t.dataset.pickday; t.closest('.unit').querySelectorAll('[data-sel]').forEach(c => c.checked = true); return; }
+  if (t.id === 'schMove') { const to = $('schTo').value, sel = [...$('schBody').querySelectorAll('[data-sel]:checked')].map(c => c.dataset.sel);
+    if (!to) return ask('เลือกวันที่ใหม่ก่อน', null); if (!sel.length) return ask('ติ๊กแถวที่จะย้ายก่อน (หรือกด “เลือกทั้งวัน”)', null);
+    sel.forEach(k => schSet(k, 'date', to)); renderSched(); return; }
+  if (t.dataset.del) { const k = t.dataset.del; if (k[0] === 'n') SCN.splice(+k.slice(1), 1); else { SCD[k] = 1; delete SCE[k]; } renderSched(); return; }
+  if (t.dataset.skip) { const k = t.dataset.skip, v = t.dataset.v, cur = String(schRow(k).skip || '');
+    let nv; if (v === 'ทุกวัน') nv = cur === 'ทุกวัน' ? '' : 'ทุกวัน';
+    else { const a = cur === 'ทุกวัน' ? [] : cur.split(',').filter(Boolean); const i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); nv = a.sort((x, y) => x - y).join(','); }
+    schSet(k, 'skip', nv); renderSched(); return; }
+  if (t.dataset.adds) { SCN.push({ grade: +t.dataset.adds, name: '', links: '', skip: '' }); renderSched(); return; }
+  if (t.id === 'schAddB') { SCN.push({ date: '', grade: SCG === 'all' ? '' : +SCG, bus: '', room: '', cnt: '', part: 0, signer: '', teachers: '' }); renderSched(); window.scrollTo(0, document.body.scrollHeight); return; }
+  if (t.id === 'schAddT') { SCN.push({ name: '', day: '', grade: SCG === 'all' ? '' : +SCG, bus: '' }); renderSched(); window.scrollTo(0, document.body.scrollHeight); return; }
+  if (t.id === 'schUndo') { schReset(); renderSched(); return; }
+  if (t.id === 'schSaveO') { call('saveScheduleSettings', [TOKEN, { days: $('schDays').value, check: $('schChk').value }], d => { SCH = d; renderSched(); ask('✅ ' + esc(d.msg), null); }); return; }
+  if (t.id === 'schSave') schSave();
+});
+function schSave() {
+  const fin = d => { SCH = d; schReset(); renderSched(); ask('✅ ' + esc(d.msg), null); if (HOME) loadHome(false, true); };
+  if (SCT === 'b') {
+    const rows = Object.keys(SCE).filter(k => k[0] === 'b').map(k => schRow(k)).concat(SCN.map(x => Object.assign({ row: 0 }, x)));
+    const del = Object.keys(SCD).filter(k => k[0] === 'b').map(k => +k.slice(1));
+    const warn = [];
+    rows.filter(r => r.row).forEach(r => { const o = SCH.buses.find(x => x.row === r.row); if (o.date === r.date && o.room === r.room) return;
+      const ri = SCH.rooms.find(x => x.room === o.room) || {}; if ((ri.checked || []).length || ri.lsent || ri.onSent)
+        warn.push('ม.' + o.room + ' (' + dTh(o.date) + ' → ' + dTh(r.date) + ')' + ((ri.checked || []).length ? ' เช็กชื่อแล้ว' : '') + (ri.lsent ? ' · ส่งบันทึกแล้ว ' + ri.lsent + ' คน' : '') + (ri.onSent ? ' · งานออนไลน์ ' + ri.onSent + ' คน' : '')); });
+    del.forEach(r => { const o = SCH.buses.find(x => x.row === r); const ri = SCH.rooms.find(x => x.room === o.room) || {}; if ((ri.checked || []).length || ri.lsent) warn.push('ลบแถว ม.' + o.room + ' ที่มีเช็กชื่อ/ส่งงานแล้ว'); });
+    const moved = rows.filter(r => r.row).filter(r => SCH.buses.find(x => x.row === r.row).date !== r.date).map(r => 'ม.' + r.room + ' → ' + dTh(r.date));
+    ask(`<b>บันทึกคันรถ</b><br>แก้ ${rows.filter(r => r.row).length} · เพิ่ม ${SCN.length} · ลบ ${del.length} แถว` + (moved.length ? '<br><span class="hint">เลื่อนวัน: ' + esc(moved.join(', ')) + '</span>' : '')
+      + (warn.length ? '<div style="margin-top:10px;padding:10px;border-radius:10px;background:#fdecea;text-align:left">⚠️ <b>ห้องเหล่านี้มีข้อมูลแล้ว</b><br>' + warn.map(esc).join('<br>') + '<br><span class="hint">ข้อมูลเดิมไม่หาย แต่กำหนดส่ง/วันที่เช็กชื่อจะเปลี่ยนตามวันใหม่</span></div>' : ''),
+      () => call('saveBusRows', [TOKEN, rows, del], fin));
+  } else if (SCT === 's') {
+    const rows = Object.keys(SCE).filter(k => k[0] === 's').map(k => schRow(k)).concat(SCN.map(x => Object.assign({ row: 0 }, x)));
+    ask(`<b>บันทึกสถานที่</b> ${rows.length} รายการ<br><span class="hint">หน้านักเรียน สมุด PDF และแบบลงทะเบียน ใช้ค่าใหม่ทันที</span>`, () => call('saveSites', [TOKEN, rows], fin));
+  } else if (SCT === 't') {
+    const rows = Object.keys(SCE).filter(k => k[0] === 't').map(k => schRow(k)).concat(SCN.map(x => Object.assign({ row: 0 }, x)));
+    const del = Object.keys(SCD).filter(k => k[0] === 't').map(k => +k.slice(1));
+    ask(`<b>บันทึกครูผู้ควบคุม</b><br>แก้/เพิ่ม ${rows.length} · ลบ ${del.length}`, () => call('saveTList', [TOKEN, rows, del], fin));
+  }
+}
+$('schTab').onclick = e => { const b = e.target.closest('[data-t]'); if (!b || b.dataset.t === SCT) return;
+  const go = () => { schReset(); SCT = b.dataset.t; renderSched(); window.scrollTo(0, 0); }; schDirty() ? ask('ยังไม่ได้บันทึก ' + schDirty() + ' รายการ เปลี่ยนแท็บโดยไม่บันทึก?', go) : go(); };
+$('schG').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { SCG = b.dataset.g; renderSched(); } };
+$('schBack').onclick = () => { const go = () => { schReset(); if (HOME) { renderHome(); show('vHome'); loadHome(false, true); } else loadHome(); }; schDirty() ? ask('ยังไม่ได้บันทึก ' + schDirty() + ' รายการ ออกโดยไม่บันทึก?', go) : go(); };
+$('schBtn').onclick = openSched;
 
 /* ---------- start ---------- */
 TOKEN = store.get();
