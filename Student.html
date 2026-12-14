@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ส่งบันทึกทัศนศึกษา</title>
+<script src="config.js"></script>
+<script src="gsr.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#1e7b4f;--g2:#e8f5ee;--line:#d9e2dc;--txt:#1f2a24;--mut:#6b7a71;--red:#c0392b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:Sarabun,sans-serif;background:#f3f6f4;color:var(--txt);font-size:17px;line-height:1.55}
+.wrap{max-width:640px;margin:0 auto;padding:14px 14px 90px}
+header{background:var(--g);color:#fff;padding:20px 18px 16px;border-radius:0 0 18px 18px;text-align:center}
+header h1{margin:0;font-size:23px}header p{margin:4px 0 0;opacity:.92;font-size:15px}
+header a{display:inline-block;margin-top:10px;color:#fff;font-size:15px;font-weight:600;padding:6px 16px;border:1px solid rgba(255,255,255,.65);border-radius:20px;text-decoration:none}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+.card h2{margin:0 0 10px;font-size:19px;color:var(--g)}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input,textarea{width:100%;padding:10px 12px;border:1px solid #c7d3cb;border-radius:10px;font:inherit;font-size:16px;background:#fff}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:10px;align-items:stretch}
+.hint{font-size:14px;color:var(--mut)}
+.cnt{font-size:13px;text-align:right;color:var(--red)}.cnt.ok{color:var(--g)}
+.who{margin-top:10px;padding:12px;border-radius:10px;background:var(--g2);border:1px solid #bfe0cc}
+.who b{font-size:19px}.who.bad{background:#fdecea;border-color:#f3c2bc;color:var(--red)}
+.status{margin-top:8px;padding:8px 10px;border-radius:8px;font-size:15px}
+.status.open{background:var(--g2);color:var(--g)}.status.notyet,.status.closed{background:#fdecea;color:var(--red)}
+.photo{border:2px dashed #b9c9bf;border-radius:12px;padding:12px;text-align:center;cursor:pointer;color:var(--mut)}
+.photo img{max-width:100%;max-height:260px;border-radius:8px;display:block;margin:0 auto 6px}
+.photo input{display:none}
+.q{padding:10px 0;border-bottom:1px solid #eef2ef}.q:last-child{border:0}
+.scale{display:flex;gap:6px;margin-top:6px}.scale label{flex:1;margin:0;font-weight:400}
+.scale input{display:none}
+.scale span{display:block;text-align:center;padding:8px 0;border:1px solid #c7d3cb;border-radius:9px;font-weight:700}
+.scale input:checked+span{background:var(--g);color:#fff;border-color:var(--g)}
+.legend{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:3px}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:var(--g);color:#fff;font:inherit;font-weight:700;font-size:18px;margin-top:16px;cursor:pointer}
+.btn.sm{width:auto;flex:none;white-space:nowrap;margin:0;padding:9px 18px;font-size:16px;background:#fff;color:var(--g);border:1.5px solid var(--g)}
+.btn:disabled{opacity:.5}
+.err{color:var(--red);font-size:16px;margin-top:8px;text-align:center}
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9}
+#overlay div{background:#fff;padding:22px 26px;border-radius:14px;text-align:center;max-width:85%}
+.done{text-align:center}.done .big{font-size:52px}
+.hide{display:none!important}
+.bus{display:block;width:100%;text-align:left;border:1.5px solid #c7d3cb;background:#fff;border-radius:12px;padding:12px 14px;margin-top:10px;font:inherit;cursor:pointer}
+.bus b{font-size:18px;color:var(--g)}.bus .hint{display:block}
+.bus.on{border-color:var(--g);background:var(--g2);box-shadow:0 0 0 2px var(--g) inset}
+.bus.full{opacity:.5;cursor:not-allowed}
+.bus .seat{float:right;font-weight:700;font-size:15px;color:var(--g)}.bus.full .seat{color:var(--red)}
+</style>
+</head>
+<body>
+<header><h1>ส่งบันทึกการเข้าร่วมกิจกรรม</h1><p id="sub">ทัศนศึกษาแหล่งเรียนรู้</p><a href="./">⌂ กลับหน้าแรก</a></header>
+<div class="wrap">
+  <div id="busBox" class="hide">
+    <div class="card">
+      <h2>🚌 เลือกคันรถ (ห้องที่แบ่งหลายคัน)</h2>
+      <label>ชื่อ-นามสกุล</label><input type="text" id="bName" placeholder="เช่น สมชาย ใจดี" autocomplete="off">
+      <label>เลขประจำตัวนักเรียน</label>
+      <div class="row"><input type="text" id="bId" inputmode="numeric" maxlength="10" placeholder="เช่น 17422" autocomplete="off"><button type="button" class="btn sm" id="bChk">เข้าสู่ระบบ</button></div>
+      <div class="who hide" id="bWho"></div>
+    </div>
+    <div class="card hide" id="bCard"><h2>เลือกคันที่จะนั่ง</h2><div class="hint" id="bHint"></div><div id="bList"></div><div class="err" id="bErr"></div></div>
+  </div>
+  <div class="card" id="closedAll" style="display:none"><h2>🔒 ขณะนี้ปิดรับบันทึก</h2><p>จะเปิดให้ส่งหลังวันเดินทาง ติดตามประกาศจากครูที่ปรึกษา</p></div>
+  <form id="f" autocomplete="off" class="hide">
+    <div class="card">
+      <h2>ข้อมูลนักเรียน</h2>
+      <label>รหัสนักเรียน</label>
+      <div class="row"><input type="text" id="sid" inputmode="numeric" maxlength="10" placeholder="เช่น 17422"><button type="button" class="btn sm" id="chk">ตรวจสอบ</button></div>
+      <div class="who hide" id="who"></div>
+      <div class="hint" id="loadMsg"></div>
+    </div>
+    <div id="rest" class="hide">
+      <div id="sites"></div>
+      <div class="card" id="satCard">
+        <h2>ความพึงพอใจต่อกิจกรรม</h2>
+        <div class="hint">1 = น้อยที่สุด · 5 = มากที่สุด</div>
+        <div id="sat"></div>
+        <label>ข้อเสนอแนะ (ไม่บังคับ · ไม่แสดงชื่อผู้ตอบ)</label>
+        <textarea id="fb" style="min-height:80px" maxlength="1000"></textarea>
+      </div>
+      <div class="err" id="formErr"></div>
+      <button type="submit" class="btn" id="sendBtn">ส่งบันทึก</button>
+      <div class="hint" style="text-align:center;margin-top:8px">ส่งซ้ำได้ ระบบบันทึกทับของเดิม</div>
+    </div>
+  </form>
+  <div class="card done hide" id="done"><div class="big">✅</div><h2 id="doneTitle">ส่งเรียบร้อย</h2><p id="doneMsg"></p>
+    <button class="btn" type="button" onclick="location.reload()" style="background:#fff;color:var(--g);border:1.5px solid var(--g)">ส่งของคนอื่น / กลับ</button></div>
+</div>
+<div id="cfg" data-mode="" class="hide"></div>
+<div id="overlay"><div id="ovText">กำลังส่ง...</div></div>
+<script>
+{
+let CFG = null, ST = null, photos = [];
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MODE = $('cfg').dataset.mode;
+if (MODE === 'bus') {
+  document.querySelector('header h1').textContent = 'เลือกคันรถ ทัศนศึกษา 2569';
+  $('sub').textContent = 'เฉพาะห้องที่แบ่งไปหลายคัน · ใครเลือกก่อนได้ก่อน';
+  $('busBox').classList.remove('hide');
+  let B = null;
+  const WDB = { 14: 'จันทร์ 14 ธ.ค.', 15: 'อังคาร 15 ธ.ค.', 17: 'พฤหัสบดี 17 ธ.ค.', 18: 'ศุกร์ 18 ธ.ค.', 21: 'จันทร์ 21 ธ.ค.' };
+  const show = st => {
+    B = st; const w = $('bWho'); w.className = 'who';
+    w.innerHTML = `<b>${esc(st.name)}</b><br>ม.${esc(st.room)} เลขที่ ${esc(st.no)}`;
+    if (st.msg) { $('bCard').classList.add('hide'); w.innerHTML += `<div class="status closed">${esc(st.msg)}</div>`; return; }
+    $('bCard').classList.remove('hide'); $('bErr').textContent = '';
+    $('bHint').innerHTML = (st.open ? `เลือกได้ถึง <b>${esc(st.due)} เวลา 23.59 น.</b> · เปลี่ยนได้จนถึงกำหนด` : '<span style="color:var(--red)">ปิดการเลือกคันแล้ว</span>')
+      + '<br>ถ้าไม่เลือก ระบบจัดให้ตามเลขที่ · ครูที่ปรึกษาตรวจและแก้ได้';
+    $('bList').innerHTML = st.buses.map(b => { const on = st.mine === b.key, full = !on && b.used >= b.cnt;
+      return `<button type="button" class="bus${on ? ' on' : ''}${full ? ' full' : ''}" data-k="${esc(b.key)}" ${full || !st.open ? 'disabled' : ''}>
+        <span class="seat">${full ? 'เต็ม' : 'ว่าง ' + (b.cnt - b.used) + '/' + b.cnt}</span><b>${on ? '✅ ' : ''}${esc(b.label)}</b>
+        <span class="hint">${b.date ? 'เดินทาง ' + esc(WDB[b.date] || b.date + ' ธ.ค.') : ''}${b.rooms && b.rooms.length ? ' · นั่งกับ ' + b.rooms.map(x => 'ม.' + esc(x)).join(', ') : ''}</span></button>`; }).join('');
+  };
+  const fail = e => { const w = $('bWho'); w.classList.remove('hide'); w.className = 'who bad'; w.textContent = e.message; $('bCard').classList.add('hide'); };
+  $('bChk').onclick = () => { const w = $('bWho'); w.classList.remove('hide'); w.className = 'who'; w.textContent = 'กำลังตรวจสอบ...';
+    google.script.run.withSuccessHandler(show).withFailureHandler(fail).studentBusInfo($('bId').value, $('bName').value); };
+  $('bId').addEventListener('keydown', e => { if (e.key === 'Enter') $('bChk').click(); });
+  $('bList').onclick = e => { const b = e.target.closest('[data-k]'); if (!b || b.disabled || !B || B.mine === b.dataset.k) return;
+    $('overlay').style.display = 'flex'; $('ovText').textContent = 'กำลังบันทึก...';
+    google.script.run.withSuccessHandler(st => { $('overlay').style.display = 'none'; show(st); $('bErr').innerHTML = '<span style="color:var(--g)">✅ บันทึกแล้ว</span>'; })
+      .withFailureHandler(ex => { $('overlay').style.display = 'none'; $('bErr').textContent = ex.message;
+        google.script.run.withSuccessHandler(show).studentBusInfo($('bId').value, $('bName').value); })
+      .studentPickBus($('bId').value, $('bName').value, b.dataset.k); };
+} else {
+
+google.script.run.withSuccessHandler(c => {
+  CFG = c; $('sub').textContent = (c.title || '') + ' · ' + (c.school || '');
+  if (!c.open) { $('closedAll').style.display = 'block'; return; }
+  $('f').classList.remove('hide');
+  $('sat').innerHTML = c.sat.map((q, k) => {
+    let h = '<div class="q"><div>' + (k + 1) + '. ' + esc(q) + '</div><div class="scale">';
+    for (let n = 1; n <= 5; n++) h += `<label><input type="radio" name="s${k}" value="${n}"><span>${n}</span></label>`;
+    return h + '</div><div class="legend"><span>น้อยที่สุด</span><span>มากที่สุด</span></div></div>';
+  }).join('');
+}).withFailureHandler(e => $('sub').textContent = 'โหลดไม่สำเร็จ: ' + e.message).getStudentConfig();
+
+function reset() { $('rest').classList.add('hide'); $('who').classList.add('hide'); $('loadMsg').textContent = ''; ST = null; }
+$('sid').addEventListener('input', reset);
+$('sid').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+$('chk').onclick = check;
+
+function check() {
+  const id = $('sid').value.trim(), who = $('who');
+  who.classList.remove('hide');
+  if (!/^\d{3,10}$/.test(id)) { who.className = 'who bad'; who.textContent = 'กรุณากรอกรหัสนักเรียนเป็นตัวเลข'; return; }
+  who.className = 'who'; who.textContent = 'กำลังตรวจสอบ...';
+  google.script.run.withSuccessHandler(st => {
+    ST = st; photos = st.sites.map(() => null);
+    if (st.mode === 'online') return onlineStart(st);
+    $('satCard').classList.remove('hide'); $('sendBtn').textContent = 'ส่งบันทึก';
+    const msg = st.status === 'open' ? `<div class="status open">กำหนดส่ง ${esc(st.deadlineTh)}</div>` + (st.late ? `<div class="status closed">⏰ ${st.sent ? 'สถานะ: ส่งช้า (ส่งครั้งแรกหลังกำหนด) · แก้ไขได้ สถานะไม่เปลี่ยน' : 'เลยกำหนดส่งแล้ว ยังส่งได้ แต่ระบบบันทึกว่า "ส่งช้า"'}</div>` : '')
+      : st.status === 'notyet' ? `<div class="status notyet">ยังไม่เปิดให้ส่ง เริ่มส่งได้ตั้งแต่วันที่ ${esc(st.dateTh)} (วันเดินทาง)</div>`
+      : `<div class="status closed">ขณะนี้ปิดรับบันทึก</div>`;
+    who.innerHTML = `<b>${esc(st.name)}</b><br>ม.${esc(st.room)} เลขที่ ${esc(st.no)} · เดินทาง ${esc(st.dateTh)}<div class="hint">ถ้าไม่ใช่ชื่อของเรา ตรวจรหัสอีกครั้ง</div>` + msg;
+    if (st.status !== 'open') return;
+    buildSites(st.sites);
+    if (st.prev) fillPrev(st.prev);
+    $('rest').classList.remove('hide');
+  }).withFailureHandler(e => { who.className = 'who bad'; who.textContent = e.message; }).studentLookup(id);
+}
+
+function buildSites(sites) {
+  $('sites').innerHTML = sites.map((s, i) => `<div class="card"><h2>สถานที่ที่ ${i + 1} · ${esc(s)}</h2>
+    <label>รูปถ่ายของฉันที่สถานที่นี้</label>
+    <div class="photo" data-i="${i}"><div id="phv${i}">📷 แตะเพื่อเลือกรูป</div><input type="file" accept="image/&#42;" data-i="${i}"></div>
+    <label>${esc(CFG.q1)}</label><textarea id="l${i}" maxlength="${CFG.max}"></textarea><div class="cnt" id="cl${i}"></div>
+    <label>${esc(CFG.q2)}</label><textarea id="m${i}" maxlength="${CFG.max}"></textarea><div class="cnt" id="cm${i}"></div></div>`).join('');
+  sites.forEach((s, i) => { count($('l' + i)); count($('m' + i)); });
+}
+$('sites').addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') count(e.target); });
+$('sites').addEventListener('click', e => { const p = e.target.closest('.photo'); if (p && e.target.tagName !== 'INPUT') p.querySelector('input').click(); });
+$('sites').addEventListener('change', e => { if (e.target.type === 'file') pick(Number(e.target.dataset.i), e.target); });
+
+function count(t) {
+  const n = t.value.trim().length, el = $('c' + t.id);
+  el.textContent = n + ' ตัวอักษร (ตั้งแต่ ' + CFG.min + ' ถึง ' + CFG.max + ')';
+  el.className = 'cnt' + (n >= CFG.min && n <= CFG.max ? ' ok' : '');
+}
+function pick(i, inp) {
+  const file = inp.files[0]; if (!file) return;
+  $('phv' + i).textContent = 'กำลังเตรียมรูป...';
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => {
+    const sc = Math.min(1, 1280 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+    cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    photos[i] = cv.toDataURL('image/jpeg', 0.8); URL.revokeObjectURL(url);
+    $('phv' + i).innerHTML = '<img src="' + photos[i] + '"><span class="hint">แตะเพื่อเปลี่ยนรูป</span>';
+  };
+  img.onerror = () => { $('phv' + i).textContent = 'เปิดรูปนี้ไม่ได้ ลองเลือกรูปอื่น (JPG/PNG)'; };
+  img.src = url;
+}
+function fillPrev(p) {
+  p.sites.forEach((s, i) => {
+    if (!$('l' + i)) return;
+    $('l' + i).value = s.learn || ''; $('m' + i).value = s.impress || ''; count($('l' + i)); count($('m' + i));
+    if (s.hasPhoto) { $('phv' + i).innerHTML = '✔️ มีรูปที่ส่งไว้แล้ว (กำลังโหลดรูป...)'; const id = ST.id;
+      google.script.run.withSuccessHandler(d => { if (photos[i] || !ST || ST.id !== id) return;
+        $('phv' + i).innerHTML = (d ? '<img src="' + d + '" alt="รูปที่ส่งไว้">' : '✔️ มีรูปที่ส่งไว้แล้ว<br>') + '<span class="hint">รูปที่ส่งไว้ · แตะถ้าต้องการเปลี่ยนรูป (รูปเดิมจะถูกลบ)</span>'; })
+        .withFailureHandler(() => { if (!photos[i]) $('phv' + i).innerHTML = '✔️ มีรูปที่ส่งไว้แล้ว<br><span class="hint">แตะถ้าต้องการเปลี่ยนรูป</span>'; }).getStudentPhoto(id, i); }
+  });
+  p.sat.forEach((n, k) => { const r = document.querySelector(`input[name=s${k}][value="${n}"]`); if (r) r.checked = true; });
+  $('fb').value = p.feedback || '';
+  $('loadMsg').textContent = 'พบบันทึกที่เคยส่งไว้ โหลดมาให้แล้ว แก้ไขแล้วกดส่งอีกครั้งได้';
+}
+/* ---------- งานศึกษาค้นคว้าออนไลน์ (นักเรียนที่ไม่ได้ไป) ---------- */
+const CAT_TXT = { 'ไม่ไป': 'ไม่ได้อยู่ในรายชื่อผู้ไป', 'ไม่อนุญาต': 'ผู้ปกครองไม่อนุญาต', 'ขาด': 'ขาดวันเดินทาง', 'ลา': 'ลาวันเดินทาง' };
+function onlineStart(st) {
+  const who = $('who');
+  who.innerHTML = `<b>${esc(st.name)}</b><br>ม.${esc(st.room)} เลขที่ ${esc(st.no)}<div class="hint">ถ้าไม่ใช่ชื่อของเรา ตรวจรหัสอีกครั้ง</div>`
+    + `<div class="status ${st.open ? 'open' : 'closed'}">🌐 ${esc(CAT_TXT[st.online] || st.online)} · ทำงานศึกษาค้นคว้าออนไลน์แทนการไปทัศนศึกษา`
+    + (st.open ? (st.due ? `<br>กำหนดส่ง ${esc(st.due)}` : '') : '<br>ขณะนี้ยังไม่เปิดรับงาน ติดตามประกาศจากครูที่ปรึกษา') + '</div>'
+    + (st.open && st.late ? `<div class="status closed">⏰ ${st.sent ? 'สถานะ: ส่งช้า (ส่งครั้งแรกหลังกำหนด) · แก้ไขได้ สถานะไม่เปลี่ยน' : 'เลยกำหนดส่งแล้ว ยังส่งได้ แต่ระบบบันทึกว่า "ส่งช้า"'}</div>` : '');
+  if (!st.open) return;
+  $('sites').innerHTML = `<div class="card"><h2>วิธีทำ</h2><p class="hint" style="font-size:15px">ศึกษาสถานที่แต่ละแห่งจากลิงก์ที่ให้ไว้ หรือค้นเพิ่มเองได้ แล้วตอบคำถามด้วยคำพูดของตัวเอง ข้อละ ${st.min}–${st.max} ตัวอักษร และบอกแหล่งข้อมูลที่ใช้ทุกครั้ง · ไม่ต้องแนบรูป</p></div>`
+    + st.sites.map((x, i) => `<div class="card"><h2>สถานที่ที่ ${i + 1} · ${esc(x.name)}</h2>
+    ${x.links.length ? '<div class="hint">🔗 ลิงก์สำหรับศึกษา</div>' + x.links.map(u => `<div><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//, '').slice(0, 60))}</a></div>`).join('') : '<div class="hint">ค้นข้อมูลจากอินเทอร์เน็ตด้วยชื่อสถานที่</div>'}
+    <label>ได้เรียนรู้อะไรเกี่ยวกับสถานที่นี้จากการสืบค้น</label><textarea id="l${i}" maxlength="${st.max}"></textarea><div class="cnt" id="cl${i}"></div>
+    <label>สนใจหรือประทับใจอะไรมากที่สุด เพราะอะไร</label><textarea id="m${i}" maxlength="${st.max}"></textarea><div class="cnt" id="cm${i}"></div>
+    <label>แหล่งข้อมูลที่ใช้ (ชื่อเว็บไซต์หรือลิงก์)</label><input type="text" id="s${i}" maxlength="500" placeholder="เช่น https://... หรือ เว็บไซต์การท่องเที่ยวแห่งประเทศไทย"></div>`).join('');
+  CFG.min = st.min; CFG.max = st.max;
+  st.sites.forEach((x, i) => { if (st.prev && st.prev[i]) { $('l' + i).value = st.prev[i].learn || ''; $('m' + i).value = st.prev[i].impress || ''; $('s' + i).value = st.prev[i].source || ''; } count($('l' + i)); count($('m' + i)); });
+  if (st.prev) $('loadMsg').textContent = 'พบงานที่เคยส่งไว้ โหลดมาให้แล้ว แก้ไขแล้วกดส่งอีกครั้งได้';
+  $('satCard').classList.add('hide'); $('sendBtn').textContent = 'ส่งงานศึกษาค้นคว้า';
+  $('rest').classList.remove('hide');
+}
+function onlineSubmit() {
+  const err = m => { $('formErr').textContent = m; return false; }, sites = [];
+  for (let i = 0; i < ST.sites.length; i++) {
+    const l = $('l' + i).value.trim(), m = $('m' + i).value.trim(), src = $('s' + i).value.trim(), nm = ST.sites[i].name;
+    if (l.length < ST.min || m.length < ST.min) return err('"' + nm + '" ตอบแต่ละข้ออย่างน้อย ' + ST.min + ' ตัวอักษร');
+    if (src.length < 5) return err('"' + nm + '" ใส่แหล่งข้อมูลที่ใช้');
+    sites.push({ learn: l, impress: m, source: src });
+  }
+  $('overlay').style.display = 'flex'; $('ovText').textContent = 'กำลังส่ง กรุณารอสักครู่...';
+  google.script.run.withSuccessHandler(res => {
+    $('overlay').style.display = 'none'; $('f').classList.add('hide'); $('done').classList.remove('hide');
+    $('doneTitle').textContent = res.updated ? 'แก้ไขเรียบร้อย' : 'ส่งงานเรียบร้อย';
+    $('doneMsg').textContent = res.name + ' ม.' + res.room + ' เลขที่ ' + res.no + (res.due ? ' · กำหนดส่ง ' + res.due : '') + (res.late ? ' · ⏰ บันทึกว่าส่งช้า' : ' · ✅ ส่งตรงเวลา') + ' · แก้ไขแล้วส่งใหม่ได้';
+    window.scrollTo(0, 0);
+  }).withFailureHandler(ex => { $('overlay').style.display = 'none'; err(ex.message); }).submitOnline({ id: ST.id, sites: sites });
+}
+$('f').onsubmit = e => {
+  e.preventDefault();
+  if (ST && ST.mode === 'online') { $('formErr').textContent = ''; onlineSubmit(); return; }
+  const err = m => { $('formErr').textContent = m; return false; };
+  $('formErr').textContent = '';
+  if (!ST) return err('กรุณาตรวจสอบรหัสนักเรียนก่อน');
+  const sites = [];
+  for (let i = 0; i < ST.sites.length; i++) {
+    const has = photos[i] || (ST.prev && ST.prev.sites[i] && ST.prev.sites[i].hasPhoto);
+    if (!has) return err('กรุณาแนบรูปของ "' + ST.sites[i] + '"');
+    const l = $('l' + i).value.trim(), m = $('m' + i).value.trim();
+    if (l.length < CFG.min || m.length < CFG.min) return err('"' + ST.sites[i] + '" ตอบแต่ละข้ออย่างน้อย ' + CFG.min + ' ตัวอักษร');
+    sites.push({ photo: photos[i], learn: l, impress: m });
+  }
+  const sat = [];
+  for (let k = 0; k < CFG.sat.length; k++) { const r = document.querySelector(`input[name=s${k}]:checked`); if (!r) return err('กรุณาตอบความพึงพอใจให้ครบทุกข้อ'); sat.push(Number(r.value)); }
+  $('overlay').style.display = 'flex'; $('ovText').textContent = 'กำลังส่ง กรุณารอสักครู่ อย่าปิดหน้านี้...';
+  google.script.run.withSuccessHandler(res => {
+    $('overlay').style.display = 'none'; $('f').classList.add('hide'); $('done').classList.remove('hide');
+    $('doneTitle').textContent = res.updated ? 'แก้ไขเรียบร้อย' : 'ส่งเรียบร้อย';
+    $('doneMsg').textContent = res.name + ' ม.' + res.room + ' เลขที่ ' + res.no + ' · กำหนดส่ง ' + res.deadlineTh + (res.late ? ' · ⏰ บันทึกว่าส่งช้า' : ' · ✅ ส่งตรงเวลา') + ' · แก้ไขแล้วส่งใหม่ได้';
+    window.scrollTo(0, 0);
+  }).withFailureHandler(ex => { $('overlay').style.display = 'none'; err(ex.message); })
+    .submitLog({ id: ST.id, sites: sites, sat: sat, feedback: $('fb').value.trim() });
+};
+}
+}
+</script>
+</body>
+</html>

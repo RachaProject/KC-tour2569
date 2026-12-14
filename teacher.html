@@ -324,7 +324,7 @@ function renderHome() {
   renderSvHome();
   tabsShow('mode', h.sw); MODE = fitMode(MODE, h.sw);
   if (!MODE) { $('hDue').textContent = ''; $('tot').innerHTML = ''; $('list').innerHTML = '<div class="card hint">ขณะนี้ยังไม่มีขั้นตอนที่เปิดให้ทำ หัวหน้ากิจกรรมจะแจ้งเมื่อเปิด</div>'; MODE = 'g'; return; }
-  $('hDue').textContent = MODE === 'k' ? 'เช็กชื่อขึ้นรถ รายงานภายใน ' + (h.checkTime || '09.00') + ' น. ของวันเดินทาง' : MODE === 'r' ? 'ส่งรูปรวม 1 รูปต่อห้อง แล้วทำแบบประเมิน' : MODE === 'l' && h.onlineDue ? 'นักเรียนที่ไม่ได้ไป ส่งงานออนไลน์ภายใน ' + h.onlineDue : (MODE === 'g' ? 'ยืนยันรายชื่อผู้ไปภายใน ' + (h.goDue || '-') + ' · เลือกคันภายใน ' + (h.busDue || '-') : 'กำหนดผู้ปกครองส่งคืน: ' + (h.due || '-')) + (h.open ? '' : ' · ระบบปิดการบันทึกแล้ว');
+  $('hDue').textContent = MODE === 'k' ? 'เช็กชื่อขึ้นรถ รายงานภายใน ' + (h.checkTime || '09.00') + ' น. ของวันเดินทาง' : MODE === 'r' ? 'ส่งรูปรวม 1 รูปต่อห้อง (ใช้ประกอบการรายงานผลโครงการ) แล้วทำแบบประเมิน' : MODE === 'l' && h.onlineDue ? 'นักเรียนที่ไม่ได้ไป ส่งงานออนไลน์ภายใน ' + h.onlineDue : (MODE === 'g' ? 'ยืนยันรายชื่อผู้ไปภายใน ' + (h.goDue || '-') + ' · เลือกคันภายใน ' + (h.busDue || '-') : 'กำหนดผู้ปกครองส่งคืน: ' + (h.due || '-')) + (h.open ? '' : ' · ระบบปิดการบันทึกแล้ว');
   const opts = [];
   if (me.adv.length) opts.push({ k:'mine', t:'ห้องของฉัน' });
   const grades = [...new Set(h.rooms.map(r => Number(r.room.split('/')[0])))];
@@ -531,11 +531,13 @@ function renderRoom() {
   if (isLog) {
     const shown = (i.gconf ? st : st.filter(s => cur(s) === 'อนุญาต' || s.logAt)).filter(s => !s.on), onl = r.students.filter(s => s.on);
     const sent = shown.filter(s => s.logAt).length, onSent = onl.filter(s => s.onAt).length;
-    $('logHint').innerHTML = `ไปแล้ว ส่งบันทึก <b>${sent}</b> จาก ${shown.length} คน` + (onl.length ? ` · ไม่ได้ไป ส่งงานออนไลน์ <b>${onSent}</b> จาก ${onl.length} คน` : '');
+    const lateN = shown.filter(s => s.logAt && s.logLate).length, onLateN = onl.filter(s => s.onAt && s.onLate).length;
+    $('logHint').innerHTML = `ไปแล้ว ส่งบันทึก <b>${sent}</b> จาก ${shown.length} คน` + (lateN ? ` (ส่งช้า ${lateN})` : '') + (onl.length ? ` · ไม่ได้ไป ส่งงานออนไลน์ <b>${onSent}</b> จาก ${onl.length} คน` + (onLateN ? ` (ส่งช้า ${onLateN})` : '') : '')
+      + '<br>กำหนดส่ง 7 วันหลังวันเดินทาง · เลยกำหนดยังส่งได้ แต่บันทึกว่า ⏰ ส่งช้า (ยึดเวลาส่งครั้งแรก)';
     $('logList').innerHTML = (shown.length ? '<div class="hint" style="margin-top:8px;font-weight:700">🚌 ไปทัศนศึกษา (บันทึกพร้อมรูป)</div>' : '') + shown.map(s => `<div class="stu"><span class="no">${s.no}</span><span>${esc(s.name)}</span>
-      <span class="lg ${s.logAt ? 'y' : 'n'}">${s.logAt ? '✓ ส่งแล้ว ' + esc(s.logAt) : 'ยังไม่ส่ง'}</span></div>`).join('')
+      <span class="lg ${s.logAt ? (s.logLate ? 'o' : 'y') : 'n'}">${s.logAt ? (s.logLate ? '⏰ ส่งช้า ' : '✓ ส่งแล้ว ') + esc(s.logAt) : 'ยังไม่ส่ง'}</span></div>`).join('')
       + (onl.length ? '<div class="hint" style="margin-top:12px;font-weight:700">🌐 ไม่ได้ไป · งานศึกษาค้นคว้าออนไลน์</div>' + onl.map(s => `<div class="stu"><span class="no">${s.no}</span><span>${esc(s.name)} <span class="lg o">${esc(s.on)}</span></span>
-      <span class="lg ${s.onAt ? 'y' : 'n'}">${s.onAt ? '✓ ส่งแล้ว ' + esc(s.onAt) : 'ยังไม่ส่ง'}</span></div>`).join('') : '')
+      <span class="lg ${s.onAt ? (s.onLate ? 'o' : 'y') : 'n'}">${s.onAt ? (s.onLate ? '⏰ ส่งช้า ' : '✓ ส่งแล้ว ') + esc(s.onAt) : 'ยังไม่ส่ง'}</span></div>`).join('') : '')
       || '<div class="hint" style="padding:8px 0">ยังไม่มีรายชื่อผู้ไป (ยังไม่ได้บันทึกใบขออนุญาต)</div>';
   }
   const can = r.perm, locked = r.locked || !can.edit;
@@ -660,7 +662,8 @@ function svBind(box, q, after) {
 const PHOTOS = {};
 function renderReport() {
   const t = ROOM.trip;
-  $('repHint').innerHTML = `ส่งรูปรวมนักเรียนกับครูที่ปรึกษา ${t.units.length > 1 ? '<b>วันละ 1 รูป</b>' : '<b>1 รูป</b>'} (ส่งใหม่ = แทนรูปเดิม) · ส่งรูปแล้วทำแบบประเมินต่อ`;
+  $('repHint').innerHTML = `ส่งรูปรวมนักเรียนกับครูที่ปรึกษา ${t.units.length > 1 ? '<b>วันละ 1 รูป</b>' : '<b>1 รูป</b>'} (ส่งใหม่ = แทนรูปเดิม) · ส่งรูปแล้วทำแบบประเมินต่อ`
+    + '<br>📁 <b>รูปรวมนี้ใช้ประกอบการรายงานผลโครงการ</b> ขอรูปที่เห็นนักเรียนและครูที่ปรึกษาชัดเจน ณ สถานที่ทัศนศึกษา';
   $('repList').innerHTML = t.units.map(u => {
     const why = u.canPhoto ? '' : !u.started ? `ส่งรูปได้ตั้งแต่ ${esc(u.dayTh)}` : !(u.rep && u.rep.cby) ? 'เช็กชื่อขึ้นรถ (ขั้นที่ 3) ก่อน' : (ROOM.sw && !ROOM.sw.report ? 'หัวหน้ากิจกรรมปิดการรายงานอยู่' : 'ดูได้อย่างเดียว');
     const pk = ROOM.room + '|' + u.day, has = u.rep && u.rep.photo;
