@@ -84,6 +84,20 @@ textarea.cp{width:100%;min-height:220px;font:13px/1.4 monospace;padding:8px;bord
 .rph{margin:8px 0}
 .rph img{display:block;width:100%;max-height:420px;object-fit:contain;background:#eef3ef;border-radius:10px}
 #mYes:disabled{opacity:.45;cursor:not-allowed}
+#sumCard{width:1920px;transform-origin:0 0;background:#f1f5f2;color:#17251c;font-family:Sarabun,sans-serif}
+#sumCard .sh{background:linear-gradient(135deg,#145a32,#1e7b4f);color:#fff;padding:28px 40px 64px;display:flex;align-items:flex-end;gap:30px}
+#sumCard .sh small{font-size:20px;font-weight:600;opacity:.92}#sumCard .sh h1{margin:4px 0 0;font-size:50px;font-weight:700;line-height:1.15;color:#fff}
+#sumCard .sh p{margin:0 0 6px auto;font-size:24px;text-align:right}#sumCard .sh p b{color:#ffe082;font-size:30px}
+#sumCard .sm{padding:0 24px 16px;margin-top:-40px;display:grid;grid-template-columns:repeat(5,1fr);gap:14px;align-items:start}
+#sumCard .ss{background:#fff;border-radius:18px;box-shadow:0 4px 14px rgba(20,60,40,.10);overflow:hidden}
+#sumCard .shd{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #e6ece8;background:#f7faf8}
+#sumCard .dn{font-size:52px;font-weight:700;color:#1e7b4f;line-height:1}#sumCard .dw b{display:block;font-size:23px;line-height:1.25}#sumCard .dw span{color:#6b7a71;font-size:15px}
+#sumCard .tt{margin-left:auto;font-size:16px;color:#6b7a71;text-align:right;line-height:1}#sumCard .tt b{display:block;font-size:38px;color:#1e5a38;font-weight:700}
+#sumCard .sb{padding:6px 14px 12px}#sumCard .sg{padding:10px 0}#sumCard .sg+.sg{border-top:1px dashed #e3e9e5}
+#sumCard .gh{display:flex;align-items:center;gap:8px;margin-bottom:7px}#sumCard .bd{color:#fff;font-weight:700;font-size:18px;border-radius:9px;padding:2px 12px}
+#sumCard .ct{color:#6b7a71;font-size:16px}#sumCard .ct b{color:#17251c;font-size:19px}
+#sumCard .cs{display:flex;flex-wrap:wrap;gap:5px}#sumCard .cp{border:1.5px solid;border-radius:8px;padding:1px 9px;font-size:17px;font-weight:600;line-height:1.5}
+#sumCard .sf{color:#6b7a71;font-size:16px;padding:2px 30px 18px}
 </style>
 </head>
 <body>
@@ -119,7 +133,9 @@ textarea.cp{width:100%;min-height:220px;font:13px/1.4 monospace;padding:8px;bord
         <div class="swr"><span>⑤ นักเรียนส่งบันทึกกิจกรรม</span><button class="btn sec" data-sw="log"></button></div>
         <div class="swr"><span>⑤ งานศึกษาค้นคว้าออนไลน์</span><button class="btn sec" data-sw="online"></button></div>
         <div class="hint">เลือกคันรถปิดเองตามกำหนด · ③ ④ ทำได้ตั้งแต่วันเดินทางของห้อง</div>
-        <button class="btn w" id="schBtn" style="margin-top:10px">🗓 จัดการกำหนดการ (วันเดินทาง · คันรถ · สถานที่ · ครูผู้ควบคุม)</button></div>
+        <button class="btn w" id="schBtn" style="margin-top:10px">🗓 จัดการกำหนดการ (วันเดินทาง · คันรถ · สถานที่ · ครูผู้ควบคุม)</button>
+        <button class="btn sec w" id="sumBtn" style="margin-top:8px">🖼 ภาพสรุปครูผู้ควบคุมรายวัน</button>
+        <button class="btn sec w" id="docBtn" style="margin-top:8px">📄 สร้างเอกสาร (แบบลงทะเบียน · สมุดบันทึก · งานออนไลน์)</button></div>
       <details id="rsBox" class="hide" style="margin-top:6px"><summary class="hint">🔑 รีเซ็ตรหัสผ่านครู (ลืมรหัส)</summary>
         <div class="hint" style="margin-top:6px">ข้อมูลที่ครูคนนั้นบันทึกไว้ไม่หาย · เข้าระบบครั้งถัดไปจะให้ตั้งรหัสใหม่</div>
         <div class="ac"><input id="rsName" placeholder="พิมพ์ชื่อครู" autocomplete="off" style="margin-top:6px"><div class="acl hide" id="rsList"></div></div>
@@ -189,6 +205,34 @@ textarea.cp{width:100%;min-height:220px;font:13px/1.4 monospace;padding:8px;bord
       </details>
     </div>
   </div>
+  <!-- สร้างเอกสาร (หัวหน้ากิจกรรม) -->
+  <div id="vDocs" class="hide">
+    <button class="btn sec" id="docBack" style="margin-bottom:10px">← กลับ</button>
+    <div class="card" style="padding:12px 16px"><h2 style="margin:0">📄 สร้างเอกสาร</h2>
+      <div class="hint">แทนเมนูในชีต · ไฟล์ทั้งหมดอยู่ใน Google Drive โฟลเดอร์ “สมุด PDF” <a id="docFolder" target="_blank" rel="noopener">เปิดโฟลเดอร์ ↗</a><br>แต่ละครั้งใช้เวลา 1–5 นาที อย่าปิดหน้านี้ระหว่างสร้าง</div></div>
+    <div id="docRes"></div>
+    <div class="card"><h2>🚌 แบบลงทะเบียนเข้าร่วมกิจกรรม รายคันรถ</h2><div class="hint">สำหรับพิมพ์ให้นักเรียนลงชื่อบนรถ · แนะนำสร้างทีละวัน (ทั้งหมดในครั้งเดียวอาจหมดเวลา)</div>
+      <div style="display:flex;gap:8px;margin-top:8px"><select id="docRegArg"></select><button class="btn" data-mk="register" style="white-space:nowrap">สร้าง</button></div>
+      <div id="docRegList" style="margin-top:8px"></div></div>
+    <div class="card"><h2>📒 สมุดบันทึกทัศนศึกษา รายห้อง</h2><div class="hint">รวมบันทึกที่นักเรียนส่ง + รูปรวมของห้อง · ห้องที่เป็นปัจจุบันแล้วระบบข้ามให้ · ถ้าหมดเวลา กดสร้างซ้ำเพื่อทำต่อ</div>
+      <div style="display:flex;gap:8px;margin-top:8px"><select id="docLogArg"></select><button class="btn" data-mk="log" style="white-space:nowrap">สร้าง</button></div>
+      <div id="docLogList" style="margin-top:8px"></div></div>
+    <div class="card"><h2>🌐 สมุดงานศึกษาค้นคว้าออนไลน์</h2><div class="hint">งานของนักเรียนที่ไม่ได้ไป (ไม่ไป · ไม่อนุญาต · ขาด/ลา) · 1 ไฟล์ต่อชั้น</div>
+      <div style="display:flex;gap:8px;margin-top:8px"><select id="docOnArg"></select><button class="btn" data-mk="online" style="white-space:nowrap">สร้าง</button></div>
+      <div id="docOnList" style="margin-top:8px"></div></div>
+    <div class="card"><h2>🔄 อัปเดตสรุปในชีต</h2><div class="hint">สรุปรายชั้น · สรุปการส่งบันทึก · สรุปความพึงพอใจ · ข้อเสนอแนะ (ปกติอัปเดตเองเมื่อมีคนส่ง กดเมื่อตัวเลขดูไม่ตรง)</div>
+      <button class="btn sec w" data-mk="refresh" style="margin-top:8px">อัปเดตสรุปทั้งหมด</button></div>
+  </div>
+  <!-- ภาพสรุปครูผู้ควบคุมรายวัน (หัวหน้ากิจกรรม) -->
+  <div id="vSum" class="hide">
+    <button class="btn sec" id="sumBack" style="margin-bottom:10px">← กลับ</button>
+    <div class="card" style="padding:12px 16px"><h2 style="margin:0">🖼 ภาพสรุปครูผู้ควบคุมรายวัน</h2>
+      <div class="hint">ข้อมูลล่าสุดจากระบบ (ครูผู้ควบคุม + ครูประจำคันรถ) · กดดาวน์โหลดแล้วส่งต่อใน LINE ได้เลย</div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="sumDl">⬇️ ดาวน์โหลดรูป (PNG)</button><button class="btn sec" id="sumRe">🔄 โหลดข้อมูลใหม่</button></div>
+      <div class="hint" id="sumMsg" style="margin-top:6px"></div></div>
+    <div id="sumWrap" style="overflow:hidden;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.08)"><div id="sumCard"></div></div>
+    <div id="sumImgBox" class="hide" style="margin-top:12px"><div class="hint">ถ้าดาวน์โหลดไม่ได้ (มือถือ) กดค้างที่รูปด้านล่าง แล้วเลือกบันทึกรูป</div><img id="sumImg" style="width:100%;border-radius:10px;margin-top:6px"></div>
+  </div>
   <!-- จัดการกำหนดการ (หัวหน้ากิจกรรม) -->
   <div id="vSched" class="hide">
     <button class="btn sec" id="schBack" style="margin-bottom:10px">← กลับ</button>
@@ -217,15 +261,15 @@ const store = { get(){ try { return localStorage.getItem('tsk_tok'); } catch(e){
 function call(fn, args, ok, quiet) {   // quiet = โหลดเบื้องหลัง ไม่บังหน้าจอ
   if (!quiet) $('busy').style.display = 'flex';
   google.script.run.withSuccessHandler(r => { $('busy').style.display = 'none';
-      try { ok(r); } catch (err) { console.error(err); if (['vLogin', 'vHome', 'vRoom', 'vSched'].every(x => $(x).classList.contains('hide'))) show('vHome'); ask('หน้าเว็บแสดงผลไม่สำเร็จ: ' + esc(err.message) + '<br><span class="hint">ลองรีเฟรชหน้า ถ้ายังไม่ได้ แจ้งหัวหน้ากิจกรรม</span>', null); } })
+      try { ok(r); } catch (err) { console.error(err); if (['vLogin', 'vHome', 'vRoom', 'vSched', 'vSum', 'vDocs'].every(x => $(x).classList.contains('hide'))) show('vHome'); ask('หน้าเว็บแสดงผลไม่สำเร็จ: ' + esc(err.message) + '<br><span class="hint">ลองรีเฟรชหน้า ถ้ายังไม่ได้ แจ้งหัวหน้ากิจกรรม</span>', null); } })
     .withFailureHandler(e => {
       $('busy').style.display = 'none';
       if (String(e.message).indexOf('SESSION') >= 0) { store.set(null); TOKEN = null; showLogin('หมดเวลาการใช้งาน กรุณาเข้าระบบใหม่'); return; }
-      if (['vLogin', 'vHome', 'vRoom', 'vSched'].every(x => $(x).classList.contains('hide'))) { showLogin('โหลดข้อมูลไม่สำเร็จ: ' + e.message); return; }
+      if (['vLogin', 'vHome', 'vRoom', 'vSched', 'vSum', 'vDocs'].every(x => $(x).classList.contains('hide'))) { showLogin('โหลดข้อมูลไม่สำเร็จ: ' + e.message); return; }
       ask(esc(e.message), null);
     })[fn].apply(null, args);
 }
-function show(v) { ['vLogin','vHome','vRoom','vSched'].forEach(x => $(x).classList.toggle('hide', x !== v)); $('outBtn').classList.toggle('hide', v === 'vLogin'); window.scrollTo(0, 0); }
+function show(v) { ['vLogin','vHome','vRoom','vSched','vSum','vDocs'].forEach(x => $(x).classList.toggle('hide', x !== v)); $('outBtn').classList.toggle('hide', v === 'vLogin'); window.scrollTo(0, 0); }
 function ask(html, yes) {
   $('mTxt').innerHTML = html; $('modal').style.display = 'flex'; $('mYes').disabled = false;
   $('mNo').classList.toggle('hide', !yes); $('mYes').textContent = yes ? 'ยืนยัน' : 'ตกลง';
@@ -781,13 +825,23 @@ function renderSched() {
       .sort((a, b) => (a.day || 99) - (b.day || 99) || (a.grade || 9) - (b.grade || 9) || (a.bus || 0) - (b.bus || 0));
     B.innerHTML = `<div class="card hint">รายชื่อครูที่ไปทัศนศึกษา ใช้กับแบบประเมินความพึงพอใจของครู · วันที่ = วันที่ของเดือนธันวาคม</div><div class="card">`
       + rows.map(t => { const k = t._k; return `<div class="stu${k[0] === 'n' || SCE[k] ? ' dirty' : ''}" style="grid-template-columns:minmax(0,1fr) 40px">
-        <div style="display:grid;grid-template-columns:2.4fr .8fr .7fr .7fr;gap:4px">${inp(k, 'name', t.name, 'list="schTN" placeholder="ชื่อครู"')}${inp(k, 'day', t.day, 'type="number" min="1" max="31" placeholder="วันที่"')}${inp(k, 'grade', t.grade, 'type="number" min="1" max="6" placeholder="ชั้น"')}${inp(k, 'bus', t.bus, 'type="number" min="0" placeholder="คัน"')}</div>
-        <button class="btn red" data-del="${k}" style="min-height:36px;padding:0 8px">🗑</button></div>`; }).join('') + '<div class="hint" style="font-size:12px">ชื่อ · วันที่ · ชั้น · คัน</div></div>'
+        <div style="display:grid;grid-template-columns:2.4fr .8fr .7fr .7fr 1.1fr;gap:4px">${inp(k, 'name', t.name, 'list="schTN" placeholder="ชื่อครู"')}${inp(k, 'day', t.day, 'type="number" min="1" max="31" placeholder="วันที่"')}${inp(k, 'grade', t.grade, 'type="number" min="1" max="6" placeholder="ชั้น"')}${inp(k, 'bus', t.bus, 'type="number" min="0" placeholder="คัน"')}${inp(k, 'note', t.note || '', 'placeholder="หมายเหตุ" list="schNote"' + (String(t.note || '').indexOf('เบิกแยก') >= 0 ? ' style="background:#fff3cd"' : ''))}</div>
+        <button class="btn red" data-del="${k}" style="min-height:36px;padding:0 8px">🗑</button></div>`; }).join('') + '<div class="hint" style="font-size:12px">ชื่อ · วันที่ · ชั้น · คัน · หมายเหตุ (“เบิกแยก” = ไปจริง แต่ไม่อยู่ในเอกสารล้างหนี้ ขอเบิกแยกเอง)</div></div><datalist id="schNote"><option value="เบิกแยก"></datalist>'
       + `<button class="btn sec w" id="schAddT">+ เพิ่มครูผู้ควบคุม</button>` + bar;
   } else {
     B.innerHTML = `<div class="card"><label>ส่งบันทึก/งานออนไลน์ได้ภายในกี่วันหลังวันเดินทาง (เลยกำหนด = ส่งช้า)</label><input id="schDays" type="number" min="1" max="60" value="${esc(SCH.settings.days)}">
       <label>เวลาเช็กชื่อขึ้นรถ (ใช้ในข้อความทวง)</label><input id="schChk" value="${esc(SCH.settings.check)}" placeholder="09.00">
       <button class="btn w" id="schSaveO">บันทึกค่าตั้ง</button></div>`;
+  }
+  if (SCT === 't') {
+    const is = SCH.issues || { fix: [], miss: [], unknown: [] };
+    if (is.fix.length || is.miss.length) B.insertAdjacentHTML('afterbegin', `<div class="card" style="border-color:#f3c2bc;background:#fff8f7"><b>⚠️ รายชื่อครูไม่ตรงกัน ${is.fix.length + is.miss.length} จุด</b>
+      <div class="hint">แบบประเมินครูเช็กสิทธิ์จากชื่อในรายการนี้ ต้องสะกดตรงกับชื่อเข้าระบบ (ชีตครู) และต้องมีครูประจำคันครบ</div>
+      ${is.fix.map(f => `<div style="font-size:14px;margin-top:4px">✏️ สะกดไม่ตรง (${f.where === 'tlist' ? 'ครูผู้ควบคุม' : 'คันรถ แถว ' + f.row}): ${esc(f.from)} → <b>${esc(f.to)}</b></div>`).join('')}
+      ${is.miss.map(x => `<div style="font-size:14px;margin-top:4px">➕ ครูประจำคันที่ยังไม่อยู่ในรายการ: <b>${esc(x.name)}</b> (วันที่ ${x.day} ม.${x.grade}${x.bus ? ' คัน ' + x.bus : ''}) → เพิ่มเป็น “เบิกแยก”</div>`).join('')}
+      <button class="btn w" id="schFixT" style="margin-top:10px">แก้ให้ตรงทั้งหมด (${is.fix.length + is.miss.length} จุด)</button></div>`);
+    else B.insertAdjacentHTML('afterbegin', '<div class="card hint">✅ รายชื่อครูตรงกันครบทั้ง 3 ที่ (ชีตครู · ครูผู้ควบคุม · ครูประจำคัน)</div>');
+    if (is.unknown.length) B.insertAdjacentHTML('beforeend', `<div class="card hint">ℹ️ ไม่มีในชีตครู (เข้าระบบครูไม่ได้ แต่ทำแบบประเมินจากหน้า “แบบประเมินความพึงพอใจ” ได้): ${is.unknown.map(esc).join(', ')}</div>`);
   }
   B.insertAdjacentHTML('beforeend', `<datalist id="schTN">${(SCH.teachers || []).map(n => `<option value="${esc(n)}">`).join('')}</datalist>`);
 }
@@ -806,9 +860,10 @@ $('schBody').addEventListener('click', e => {
     schSet(k, 'skip', nv); renderSched(); return; }
   if (t.dataset.adds) { SCN.push({ grade: +t.dataset.adds, name: '', links: '', skip: '' }); renderSched(); return; }
   if (t.id === 'schAddB') { SCN.push({ date: '', grade: SCG === 'all' ? '' : +SCG, bus: '', room: '', cnt: '', part: 0, signer: '', teachers: '' }); renderSched(); window.scrollTo(0, document.body.scrollHeight); return; }
-  if (t.id === 'schAddT') { SCN.push({ name: '', day: '', grade: SCG === 'all' ? '' : +SCG, bus: '' }); renderSched(); window.scrollTo(0, document.body.scrollHeight); return; }
+  if (t.id === 'schAddT') { SCN.push({ name: '', day: '', grade: SCG === 'all' ? '' : +SCG, bus: '', note: '' }); renderSched(); window.scrollTo(0, document.body.scrollHeight); return; }
   if (t.id === 'schUndo') { schReset(); renderSched(); return; }
   if (t.id === 'schSaveO') { call('saveScheduleSettings', [TOKEN, { days: $('schDays').value, check: $('schChk').value }], d => { SCH = d; renderSched(); ask('✅ ' + esc(d.msg), null); }); return; }
+  if (t.id === 'schFixT') { ask('แก้ชื่อให้ตรงชีตครู และเพิ่มครูประจำคันที่ขาด ' + ((SCH.issues.fix || []).length + (SCH.issues.miss || []).length) + ' จุด?', () => call('fixTeacherNames', [TOKEN], d => { SCH = d; schReset(); renderSched(); ask('✅ ' + esc(d.msg), null); })); return; }
   if (t.id === 'schSave') schSave();
 });
 function schSave() {
@@ -838,6 +893,64 @@ $('schTab').onclick = e => { const b = e.target.closest('[data-t]'); if (!b || b
   const go = () => { schReset(); SCT = b.dataset.t; renderSched(); window.scrollTo(0, 0); }; schDirty() ? ask('ยังไม่ได้บันทึก ' + schDirty() + ' รายการ เปลี่ยนแท็บโดยไม่บันทึก?', go) : go(); };
 $('schG').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { SCG = b.dataset.g; renderSched(); } };
 $('schBack').onclick = () => { const go = () => { schReset(); if (HOME) { renderHome(); show('vHome'); loadHome(false, true); } else loadHome(); }; schDirty() ? ask('ยังไม่ได้บันทึก ' + schDirty() + ' รายการ ออกโดยไม่บันทึก?', go) : go(); };
+/* ---------- ภาพสรุปครูผู้ควบคุมรายวัน (หัวหน้ากิจกรรม) ---------- */
+const SUMC = { 1: ['#2e7d32', '#e8f5e9', '#81c784'], 2: ['#1565c0', '#e3f2fd', '#64b5f6'], 3: ['#6a1b9a', '#f3e5f5', '#ba68c8'], 4: ['#c62828', '#ffebee', '#e57373'], 5: ['#ef6c00', '#fff3e0', '#ffb74d'], 6: ['#00838f', '#e0f7fa', '#4dd0e1'] };
+function openSum() { call('getTeacherSummary', [TOKEN], d => { show('vSum'); $('sumImgBox').classList.add('hide'); $('sumMsg').textContent = ''; drawSum(d); }); }
+function drawSum(d) {
+  $('sumCard').innerHTML = `<div class="sh"><div><small>${esc(d.school)} · ${esc(d.title)}</small><h1>ครูผู้ควบคุม รายวัน</h1></div>
+    <p>รวม ${d.days.length} วัน · <b>${d.total} คน-วัน</b><br>${d.sepN ? 'ในเอกสารล้างหนี้ ' + (d.total - d.sepN) + ' · เบิกแยก ' + d.sepN + ' · ' : ''}ครู ${d.people} คน${d.total > d.people ? ' (บางท่านไปมากกว่า 1 วัน)' : ''}</p></div>
+    <div class="sm" style="grid-template-columns:repeat(${Math.max(d.days.length, 1)},1fr)">${d.days.map(x => `<div class="ss"><div class="shd"><div class="dn">${x.day}</div><div class="dw"><b>วัน${esc(x.wd)}</b><span>ธันวาคม 2569</span></div><div class="tt"><b>${x.total}</b>คน</div></div>
+      <div class="sb">${x.grades.map(g => { const c = SUMC[g.grade] || SUMC[1]; return `<div class="sg"><div class="gh"><span class="bd" style="background:${c[0]}">ม.${g.grade}</span><span class="ct"><b>${g.names.length}</b> คน</span></div>
+        <div class="cs">${g.names.map((n, i) => (g.sep || [])[i] ? `<span class="cp" style="border-color:#b08900;border-style:dashed;background:#fff8e1">${esc(n)} *</span>` : `<span class="cp" style="border-color:${c[2]};background:${c[1]}">${esc(n)}</span>`).join('')}</div></div>`; }).join('')}</div></div>`).join('')}</div>
+    <div class="sf">${d.sepN ? '<b>* ขอเบิกแยก</b> (ไม่อยู่ในเอกสารล้างหนี้) · ' : ''}ข้อมูลจากระบบทัศนศึกษา (ครูผู้ควบคุม + ครูประจำคันรถ) ณ วันที่ ${esc(d.at)} · เรียงตามคันรถ</div>`;
+  fitSum();
+}
+function fitSum() { const c = $('sumCard'), w = $('sumWrap'); if (!c.innerHTML) return; c.style.transform = ''; const s = Math.min(1, w.clientWidth / 1920);
+  c.style.transform = 'scale(' + s + ')'; w.style.height = Math.ceil(c.offsetHeight * s) + 'px'; }
+window.addEventListener('resize', () => { if (!$('vSum').classList.contains('hide')) fitSum(); });
+function sumLib(cb) { if (window.html2canvas) return cb(); const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; s.onload = cb; s.onerror = () => { $('sumMsg').textContent = 'โหลดตัวสร้างรูปไม่สำเร็จ ลองใหม่ หรือแคปหน้าจอแทน'; }; document.head.appendChild(s); }
+$('sumDl').onclick = () => {
+  $('sumMsg').textContent = 'กำลังสร้างรูป...';
+  sumLib(() => { const c = $('sumCard'), w = $('sumWrap'), t = c.style.transform, h = w.style.height; c.style.transform = ''; w.style.height = ''; w.style.overflow = 'visible';
+    const done = () => { c.style.transform = t; w.style.height = h; w.style.overflow = 'hidden'; };
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => html2canvas(c, { scale: 1.5, backgroundColor: '#f1f5f2', width: 1920, windowWidth: 1920, logging: false })).then(cv => {
+      done(); const url = cv.toDataURL('image/png');
+      $('sumImg').src = url; $('sumImgBox').classList.remove('hide');
+      const a = document.createElement('a'); a.href = url; a.download = 'ครูผู้ควบคุมรายวัน.png'; document.body.appendChild(a); a.click(); a.remove();
+      $('sumMsg').textContent = '✅ สร้างรูปแล้ว (ถ้าไม่ดาวน์โหลดเอง ดูรูปด้านล่าง)';
+    }).catch(e => { done(); $('sumMsg').textContent = 'สร้างรูปไม่สำเร็จ: ' + e.message; }); });
+};
+$('sumRe').onclick = openSum;
+$('sumBack').onclick = () => { if (HOME) { renderHome(); show('vHome'); } else loadHome(); };
+$('sumBtn').onclick = openSum;
+/* ---------- สร้างเอกสาร (หัวหน้ากิจกรรม) ---------- */
+let DOCS = null;
+function openDocs() { call('getDocsInfo', [TOKEN], d => { DOCS = d; $('docRes').innerHTML = ''; show('vDocs'); drawDocs(); }); }
+const docLink = x => `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid #eef2ef;font-size:14.5px"><a href="${esc(x.url)}" target="_blank" rel="noopener">📄 ${esc(x.label || x.name)}</a><span class="hint" style="white-space:nowrap">${esc(x.at || '')}</span></div>`;
+function drawDocs() {
+  const d = DOCS, keep = id => $(id).value, opt = (id, list) => { const v = $(id).value; $(id).innerHTML = list.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join(''); if (v) $(id).value = v; };
+  $('docFolder').href = d.folder || '#'; $('docFolder').classList.toggle('hide', !d.folder);
+  const gs = [1, 2, 3, 4, 5, 6];
+  opt('docRegArg', d.days.map(n => [String(n), 'วัน' + (WD[n] || n) + ' ธ.ค.']).concat(gs.map(g => ['ม.' + g, 'ม.' + g + ' ทุกคัน'])).concat([['ทั้งหมด', 'ทุกคัน (อาจหมดเวลา)']]));
+  opt('docLogArg', [['ทั้งหมด', 'ทุกห้องที่มีนักเรียนส่ง']].concat(gs.map(g => ['ม.' + g, 'ม.' + g + ' ทุกห้อง'])).concat(d.rooms.filter(r => r.sent).map(r => [r.room, 'ม.' + r.room + ' (ส่งแล้ว ' + r.sent + ' คน)'])));
+  opt('docOnArg', [['ทั้งหมด', 'ทุกชั้น']].concat(gs.filter(g => d.onlineByGrade[g]).map(g => ['ม.' + g, 'ม.' + g + ' (' + d.onlineByGrade[g] + ' คน)'])));
+  $('docRegList').innerHTML = d.registers.length ? '<div class="hint">ไฟล์ล่าสุด</div>' + d.registers.slice(0, 8).map(docLink).join('') : '';
+  const lp = d.rooms.filter(r => r.pdf);
+  $('docLogList').innerHTML = lp.length ? `<div class="hint">มีสมุดแล้ว ${lp.length} ห้อง</div>` + lp.map(r => docLink({ label: 'สมุดบันทึก ม.' + r.room + ' (ส่ง ' + r.sent + ' คน)', url: r.pdf, at: r.at })).join('') : '<div class="hint">ยังไม่มีสมุดที่สร้างไว้</div>';
+  $('docOnList').innerHTML = d.online.length ? d.online.map(docLink).join('') : '<div class="hint">ยังไม่มีสมุดงานออนไลน์</div>';
+}
+$('vDocs').addEventListener('click', e => {
+  const b = e.target.closest('[data-mk]'); if (!b) return;
+  const kind = b.dataset.mk, arg = { register: 'docRegArg', log: 'docLogArg', online: 'docOnArg' }[kind], a = arg ? $(arg).value : '';
+  $('busy').textContent = 'กำลังสร้างเอกสาร อาจใช้เวลา 1–5 นาที อย่าปิดหน้านี้...';
+  call('makeDoc', [TOKEN, kind, a], d => { $('busy').textContent = 'กำลังทำงาน...'; DOCS = d; drawDocs(); const r = d.result || {};
+    $('docRes').innerHTML = `<div class="card" style="border-color:#bfe0cc;background:#f4fbf6"><b>✅ ${esc(r.msg || 'เสร็จแล้ว')}</b>${(r.links || []).map(docLink).join('')}`
+      + ((r.warn || []).length ? '<div style="margin-top:8px;color:#8a5a00;font-size:14px">⚠️ ควรตรวจสอบ:<br>' + r.warn.map(esc).join('<br>') + '</div>' : '') + '</div>';
+    window.scrollTo(0, 0); });
+});
+$('docBack').onclick = () => { if (HOME) { renderHome(); show('vHome'); } else loadHome(); };
+$('docBtn').onclick = openDocs;
 $('schBtn').onclick = openSched;
 
 /* ---------- start ---------- */
