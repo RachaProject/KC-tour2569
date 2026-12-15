@@ -193,6 +193,9 @@ textarea.cp{width:100%;min-height:220px;font:13px/1.4 monospace;padding:8px;bord
 .lnk a b{display:block;font-size:22px;color:#1e7b4f}.lnk a span{font-size:15px;color:#5d6f63}
 .pg{font-size:15px;color:#5d6f63;display:flex;align-items:center;gap:8px}.pg button{font:inherit;border:1px solid #c9d6ce;background:#fff;border-radius:8px;padding:2px 12px;cursor:pointer}
 .dgh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:14px 2px 6px;padding-bottom:4px;border-bottom:2px solid var(--line)}.dgh b{font-size:17px}.dgh span{font-size:13.5px;color:var(--mut)}
+.lr{display:grid;grid-template-columns:118px minmax(40px,1fr) auto 38px;gap:8px;align-items:center;font-size:13.5px;margin:2px 0}.lr .bar{margin:0}.lt{white-space:nowrap;color:var(--mut)}.lc{white-space:nowrap}.lp{text-align:right;font-weight:700;color:#2f6fb0}
+.room .nm small .mine{display:block}
+@media (max-width:520px){.lr{grid-template-columns:96px minmax(30px,1fr) auto 32px;gap:5px;font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -560,16 +563,19 @@ function renderHome() {
       dayPick([...new Set(ent.map(e => e.day))].sort());
       const lst = DAY === 'all' ? ent : ent.filter(e => e.day === DAY), gone = lst.filter(e => e.day <= tk);
       const sN = gone.reduce((a, e) => a + e.n, 0), sS = gone.reduce((a, e) => a + e.sent, 0), oN = gone.reduce((a, e) => a + e.onl, 0), oS = gone.reduce((a, e) => a + e.onSent, 0);
-      $('tot').innerHTML = `<div><b>${sS}/${sN}</b><span>ส่งบันทึก (คนที่ไป)</span></div><div><b>${oS}/${oN}</b><span>งานออนไลน์ (ไม่ได้ไป)</span></div><div><b>${Math.max(sN - sS, 0) + Math.max(oN - oS, 0)}</b><span>ยังไม่ส่ง</span></div><div><b>${sN ? Math.round(sS / sN * 100) : 0}%</b><span>ส่งบันทึกแล้ว</span></div>`;
+      $('tot').innerHTML = `<div><b>${sS}/${sN}</b><span>🚌 ไปทัศนศึกษา</span></div><div><b>${oS}/${oN}</b><span>💻 ออนไลน์</span></div><div><b>${Math.max(sN - sS, 0) + Math.max(oN - oS, 0)}</b><span>ยังไม่ส่ง</span></div><div><b>${sN ? Math.round(sS / sN * 100) : 0}%</b><span>ส่งแล้ว (ไป)</span></div>`;
       const dn = d => { const n = Number(d.slice(8)); return (WD[n] || n) + ' ธ.ค.'; };
+      const pc = (a, b) => b ? Math.round(a / b * 100) : 0;
+      const line = (ic, t, a, b, late, go) => `<div class="lr"><span class="lt">${ic} ${t}</span><div class="bar"><i class="l" style="width:${b ? Math.min(100, a / b * 100) : 0}%"></i></div>
+        <span class="lc">ส่ง ${a}/${b}${late ? ` <span class="warn">ช้า ${late}</span>` : ''}</span><span class="lp">${go ? pc(a, b) + '%' : ''}</span></div>`;
       const card = e => { const full = e.sent === e.n && e.onSent === e.onl, go = e.day <= tk;
-        return `<div class="room" data-room="${esc(e.room)}"><div class="nm">ม.${esc(e.room)}<small>${e.split ? 'แยกคันไปหลายวัน' : ''}</small></div>
-        <div><div class="bar"><i class="l" style="width:${e.n ? Math.min(100, e.sent / e.n * 100) : 0}%"></i></div><div class="cnt">บันทึก ${e.sent}/${e.n} คน${e.late ? ` <span class="warn">(ช้า ${e.late})</span>` : ''}${e.onl ? ` · ออนไลน์ ${e.onSent}/${e.onl}` : ''}${e.split ? ' · <span class="hint">นับเฉพาะคนที่ไปวันนี้</span>' : ''} ${e.mine ? '<span class="mine">· ห้องของฉัน</span>' : ''}</div></div>
-        <span class="lg ${!go ? 'n' : full ? 'y' : e.sent ? 'y' : 'n'}">${!go ? 'รอวันไป' : full ? '✅ ครบ' : (e.n ? Math.round(e.sent / e.n * 100) : 0) + '%'}</span></div>`; };
+        return `<div class="room" data-room="${esc(e.room)}"><div class="nm">ม.${esc(e.room)}<small>${e.split ? 'แยกคันไปหลายวัน' : ''}${e.mine ? '<span class="mine">ห้องของฉัน</span>' : ''}</small></div>
+        <div>${line('🚌', 'ไปทัศนศึกษา', e.sent, e.n, e.late, go)}${e.onl ? line('💻', 'ศึกษาออนไลน์', e.onSent, e.onl, 0, go) : ''}${e.split ? '<div class="hint" style="font-size:12px">นับเฉพาะคนที่ไปวันนี้</div>' : ''}</div>
+        <span class="lg ${!go ? 'n' : full ? 'y' : 'n'}">${!go ? 'รอวันไป' : full ? '✅ ครบ' : '⏳'}</span></div>`; };
       const sorted = a => a.slice().sort((x, y) => (x.day <= tk ? (x.sent === x.n && x.onSent === x.onl ? 1 : 0) - (y.sent === y.n && y.onSent === y.onl ? 1 : 0) : 0) || (x.n ? x.sent / x.n : 1) - (y.n ? y.sent / y.n : 1) || roomSort_c(x.room, y.room));
       const days = [...new Set(lst.map(e => e.day))].sort();
       $('rooms').innerHTML = days.map(d => { const g = lst.filter(e => e.day === d), gn = g.reduce((a, e) => a + e.n, 0), gs = g.reduce((a, e) => a + e.sent, 0), done = g.filter(e => e.sent === e.n && e.onSent === e.onl).length;
-        return `<div class="dgh"><b>${esc(dn(d))}</b>${d > tk ? '<span>ยังไม่ถึงวันเดินทาง</span>' : `<span>บันทึก ${gs}/${gn} คน · ครบ ${done}/${g.length} ห้อง · กำหนดส่ง ${esc(g[0].due.replace(/ 2569$/, ''))}${d === tk ? ' · เดินทางวันนี้' : ''}</span>`}</div>`
+        return `<div class="dgh"><b>${esc(dn(d))}</b>${d > tk ? '<span>ยังไม่ถึงวันเดินทาง</span>' : `<span>🚌 ไปทัศนศึกษา ส่ง ${gs}/${gn} · 💻 ออนไลน์ ส่ง ${g.reduce((a, e) => a + e.onSent, 0)}/${g.reduce((a, e) => a + e.onl, 0)} · ครบ ${done}/${g.length} ห้อง · กำหนดส่ง ${esc(g[0].due.replace(/ 2569$/, ''))}${d === tk ? ' · เดินทางวันนี้' : ''}</span>`}</div>`
           + (d > tk ? g.sort((x, y) => roomSort_c(x.room, y.room)) : sorted(g)).map(card).join(''); }).join('') || '<div class="card hint">ไม่มีห้องที่มีสิทธิ์ดู</div>';
       show('vHome'); return;
     }
@@ -1205,11 +1211,11 @@ function drawDash() {
           ${x.noCheck.length ? `<div class="pend">⏳ ยังไม่เช็กชื่อ: ม.${x.noCheck.join(', ม.')}</div>` : ''}${x.noPhoto.length ? `<div class="pend">📷 ยังไม่ส่งรูป: ม.${x.noPhoto.join(', ม.')}</div>` : ''}` : ''}</div>`).join('')}</div>
 
     <div class="sec">③ หลังเดินทาง <small>ส่งบันทึก (นักเรียนที่ไป) · งานออนไลน์ (นักเรียนที่ไม่ได้ไป) · เฉพาะห้องที่เดินทางแล้ว</small></div>
-    <div class="grid2"><div class="card">${d.post.length ? `<table><tr><th>ชั้น</th><th>ส่งบันทึก</th><th class="n">ส่ง/ไป</th><th class="n">ช้า</th><th class="n">ออนไลน์</th></tr>
+    <div class="grid2"><div class="card">${d.post.length ? `<table><tr><th>ชั้น</th><th>ไปทัศนศึกษา</th><th class="n">ส่ง/ไป</th><th class="n">ช้า</th><th class="n">ศึกษาออนไลน์</th></tr>
       ${d.post.map(r => `<tr><td><b>ม.${r.g}</b> <span class="hint">${r.rooms} ห้อง</span></td><td><div class="sb"><i style="width:${P(r.sent - r.late, r.goers)}%;background:${C.ok}"></i><i style="width:${P(r.late, r.goers)}%;background:${C.late}"></i></div></td>
         <td class="n">${r.sent}/${r.goers}</td><td class="n">${r.late || '-'}</td><td class="n">${r.onSent}/${r.onl}</td></tr>`).join('')}</table>
       <div class="lg"><span><i style="background:${C.ok}"></i>ส่งตรงเวลา</span><span><i style="background:${C.late}"></i>ส่งช้า</span><span><i style="background:${C.wait}"></i>ยังไม่ส่ง</span></div>` : '<div class="hint">ยังไม่มีห้องที่เดินทางแล้ว</div>'}</div>
-      <div class="card"><b>ห้องที่ยังส่งน้อย</b> <span class="hint">(บันทึก + งานออนไลน์)</span>${d.lagging.length ? `<table style="margin-top:6px">${d.lagging.map(r => `<tr><td>ม.${esc(r.room)}</td><td style="width:45%"><div class="sb"><i style="width:${r.pct}%;background:${C.ok}"></i></div></td><td class="n">${r.sent + r.onSent}/${r.goers + r.onl}</td><td class="n hint">${r.overdue ? '<span class="warn">เลยกำหนด</span>' : 'ถึง ' + esc(r.due.replace(/ 2569$/, ''))}</td></tr>`).join('')}</table>` : '<div class="hint">-</div>'}</div></div>
+      <div class="card"><b>ห้องที่ยังส่งน้อย</b>${d.lagging.length ? `<table style="margin-top:6px"><tr><th>ห้อง</th><th>🚌 ไปทัศนศึกษา</th><th class="n">💻 ออนไลน์</th><th></th></tr>${d.lagging.map(r => `<tr><td>ม.${esc(r.room)}</td><td style="width:40%"><div class="sb"><i style="width:${P(r.sent, r.goers)}%;background:${C.ok}"></i></div><span class="hint">${r.sent}/${r.goers}</span></td><td class="n">${r.onl ? r.onSent + '/' + r.onl : '-'}</td><td class="n hint">${r.overdue ? '<span class="warn">เลยกำหนด</span>' : 'ถึง ' + esc(r.due.replace(/ 2569$/, ''))}</td></tr>`).join('')}</table>` : '<div class="hint">-</div>'}</div></div>
 
     <div class="sec">④ ความพึงพอใจ <small>คะแนนเฉลี่ย 1–5</small></div>
     <div class="grid2"><div class="card"><b>🎒 นักเรียน</b> <span class="hint">${st.n} คน · รวม ${st.total.mean}</span> ${lv(st.total)}<div style="margin-top:6px">${st.n ? bar(st.rows, (r, i) => (i + 1) + '. ' + r.q) : '<div class="hint">ยังไม่มีผู้ตอบ</div>'}</div></div>
@@ -1273,7 +1279,7 @@ function pvSlides() {
       h: `<div class="body">${ph.length ? `<div class="gal" style="grid-template-rows:repeat(2,1fr)">${ph.slice(PVG.page * per, PVG.page * per + per).map(x => `<figure data-zoom="1" data-cap="ม.${esc(x.room)} · ${Number(x.day.slice(8))} ${esc(WD[Number(x.day.slice(8))].split(' ')[0])}"><div class="ph" style="height:100%" data-ph="rep|${esc(x.room)}|${esc(x.day)}"></div><figcaption>ม.${esc(x.room)} · วันที่ ${Number(x.day.slice(8))}</figcaption></figure>`).join('')}</div>`
         : '<div style="color:#8a9a90;font-size:22px;margin-top:40px">ยังไม่มีรูปรวมในวันที่เลือก</div>'}</div>` },
     { t: 'ผลการดำเนินงานหลังเดินทาง', sub: 'เฉพาะห้องที่เดินทางแล้ว', h: `<div class="body"><div class="pbig" style="margin:0 0 18px"><div><b>${P(ps, pg)}%</b><span>ส่งบันทึกแล้ว ${ps}/${pg} คน</span></div><div><b>${pl}</b><span>ส่งช้า (เลยกำหนด)</span></div><div><b>${P(pos, po)}%</b><span>งานออนไลน์ (ไม่ได้ไป) ${pos}/${po}</span></div><div><b>${o.post.reduce((a, r) => a + r.rooms, 0)}</b><span>ห้องที่เดินทางแล้ว</span></div></div>
-      ${o.post.length ? `<table class="stt"><tr><th>ชั้น</th><th style="width:40%">ส่งบันทึก</th><th class="n">ส่ง/ไป</th><th class="n">ส่งช้า</th><th class="n">งานออนไลน์</th></tr>${o.post.map(r => `<tr><td><b>ม.${r.g}</b> <span style="color:#8a9a90;font-size:15px">${r.rooms} ห้อง</span></td><td><div class="bar2"><i style="width:${P(r.sent - r.late, r.goers)}%;background:#1e7b4f"></i><i style="width:${P(r.late, r.goers)}%;background:#d4a017"></i></div></td><td class="n">${r.sent}/${r.goers}</td><td class="n">${r.late}</td><td class="n">${r.onSent}/${r.onl}</td></tr>`).join('')}</table>` : ''}
+      ${o.post.length ? `<table class="stt"><tr><th>ชั้น</th><th style="width:40%">🚌 ไปทัศนศึกษา</th><th class="n">ส่ง/ไป</th><th class="n">ส่งช้า</th><th class="n">💻 ศึกษาออนไลน์</th></tr>${o.post.map(r => `<tr><td><b>ม.${r.g}</b> <span style="color:#8a9a90;font-size:15px">${r.rooms} ห้อง</span></td><td><div class="bar2"><i style="width:${P(r.sent - r.late, r.goers)}%;background:#1e7b4f"></i><i style="width:${P(r.late, r.goers)}%;background:#d4a017"></i></div></td><td class="n">${r.sent}/${r.goers}</td><td class="n">${r.late}</td><td class="n">${r.onSent}/${r.onl}</td></tr>`).join('')}</table>` : ''}
       <div style="font-size:15px;color:#5d6f63;margin-top:8px">กำหนดส่ง: ภายใน 7 วันหลังวันเดินทาง (เลยกำหนดยังส่งได้ แต่ขึ้นสถานะส่งช้า)</div></div>` },
     { t: 'ตัวอย่างสิ่งที่นักเรียนได้เรียนรู้', sub: 'จากบันทึกการเข้าร่วมกิจกรรม', extra: pgr(PVS, spages, 's'), h: `<div class="body">${sm.length ? `<div class="smp">${sm.slice(PVS * sper, PVS * sper + sper).map(x => `<div><div class="ph" data-zoom="1" data-cap="ม.${esc(x.room)} · ${esc(x.site)}" data-ph="stu|${esc(x.id)}|${x.slot}"></div>
         <div class="tx"><div class="tg">ม.${esc(x.room)} · 📍 ${esc(x.site)}</div><b>ได้เรียนรู้:</b> ${esc(x.learn)}${x.impress ? `<br><b>ประทับใจ:</b> ${esc(x.impress)}` : ''}</div></div>`).join('')}</div>` : '<div style="color:#8a9a90;font-size:22px;margin-top:40px">ยังไม่มีนักเรียนส่งบันทึก</div>'}</div>` },
