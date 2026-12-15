@@ -485,7 +485,9 @@ function todayKey() { const t = new Date(); return t.getFullYear() + '-' + Strin
 /** ปุ่มเลือกวัน (เช็กชื่อ / รายงานครู / ติดตาม) · ค่าเริ่มต้น = วันนี้ · คืนวันที่เลือก ('yyyy-MM-dd' หรือ 'all') */
 let LD = null, LDbusy = false;   // แท็บติดตาม: ยอดส่งรายห้อง × วัน (getLogDays)
 function loadLD() { if (LDbusy) return; LDbusy = true; setTimeout(() => { LDbusy = false; }, 30000);
-  call('getLogDays', [TOKEN], d => { LDbusy = false; LD = { at: Date.now(), days: d }; if (MODE === 'l' && !$('vHome').classList.contains('hide')) renderHome(); }, true); }
+  // โหลดเงียบ ๆ: ถ้าเซิร์ฟเวอร์ยังเป็นเวอร์ชันเก่า (ไม่รู้จัก getLogDays) ไม่เด้งเตือน แสดงแบบเดิมไปก่อน แล้วลองใหม่ทุก 1 นาที
+  google.script.run.withSuccessHandler(d => { LDbusy = false; LD = { at: Date.now(), days: d }; if (MODE === 'l' && !$('vHome').classList.contains('hide')) renderHome(); })
+    .withFailureHandler(() => { LDbusy = false; LD = { at: Date.now(), days: null }; }).getLogDays(TOKEN); }
 function roomSort_c(a, b) { const p = s => String(s).split('/').map(Number); const x = p(a), y = p(b); return x[0] - y[0] || x[1] - y[1]; }
 function dayPick(days) {
   const tk = todayKey();
@@ -552,7 +554,7 @@ function renderHome() {
   } else {
     const rk = r => /^\d+$/.test(String(r.date)) ? '2026-12-' + String(r.date).padStart(2, '0') : '';   // วันเดินทางของห้อง -> yyyy-MM-dd
     if (!LD || Date.now() - LD.at > 60000) loadLD();
-    if (LD) {   // นับรายคนตามคันที่ไปจริง (ห้องที่แยกคันไปหลายวัน อยู่ในทุกวันที่มีคนไป)
+    if (LD && LD.days) {   // นับรายคนตามคันที่ไปจริง (ห้องที่แยกคันไปหลายวัน อยู่ในทุกวันที่มีคนไป)
       const tk = todayKey(), inList = {}; list.forEach(r => inList[r.room] = r);
       const ent = []; LD.days.forEach(D => D.rooms.forEach(x => { if (inList[x.room]) ent.push(Object.assign({ day: D.day, due: D.due, mine: inList[x.room].mine }, x)); }));
       dayPick([...new Set(ent.map(e => e.day))].sort());
