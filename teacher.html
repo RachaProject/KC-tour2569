@@ -192,6 +192,7 @@ textarea.cp{width:100%;min-height:220px;font:13px/1.4 monospace;padding:8px;bord
 .lnk{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:10px}.lnk a{display:block;border:1px solid #d9e8df;border-radius:14px;padding:16px;text-decoration:none;color:#14221a;background:#f3f8f5}
 .lnk a b{display:block;font-size:22px;color:#1e7b4f}.lnk a span{font-size:15px;color:#5d6f63}
 .pg{font-size:15px;color:#5d6f63;display:flex;align-items:center;gap:8px}.pg button{font:inherit;border:1px solid #c9d6ce;background:#fff;border-radius:8px;padding:2px 12px;cursor:pointer}
+.dgh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:14px 2px 6px;padding-bottom:4px;border-bottom:2px solid var(--line)}.dgh b{font-size:17px}.dgh span{font-size:13.5px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -482,6 +483,10 @@ function loadHome(auto, quiet) { call('getHome', [TOKEN, !!auto], h => { HOME = 
   } else if (one) openRoom(mine[0].room, h.first); }, quiet); }
 function todayKey() { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
 /** ปุ่มเลือกวัน (เช็กชื่อ / รายงานครู / ติดตาม) · ค่าเริ่มต้น = วันนี้ · คืนวันที่เลือก ('yyyy-MM-dd' หรือ 'all') */
+let LD = null, LDbusy = false;   // แท็บติดตาม: ยอดส่งรายห้อง × วัน (getLogDays)
+function loadLD() { if (LDbusy) return; LDbusy = true; setTimeout(() => { LDbusy = false; }, 30000);
+  call('getLogDays', [TOKEN], d => { LDbusy = false; LD = { at: Date.now(), days: d }; if (MODE === 'l' && !$('vHome').classList.contains('hide')) renderHome(); }, true); }
+function roomSort_c(a, b) { const p = s => String(s).split('/').map(Number); const x = p(a), y = p(b); return x[0] - y[0] || x[1] - y[1]; }
 function dayPick(days) {
   const tk = todayKey();
   if (!DAY || (DAY !== 'all' && days.indexOf(DAY) < 0)) DAY = days.indexOf(tk) >= 0 ? tk : 'all';
@@ -546,6 +551,26 @@ function renderHome() {
       <span class="st ${stCls(r.status)}">${stTxt(r.status)}</span></div>`).join('') || '<div class="card hint">ไม่มีห้องที่มีสิทธิ์ดู ติดต่อหัวหน้ากิจกรรม</div>';
   } else {
     const rk = r => /^\d+$/.test(String(r.date)) ? '2026-12-' + String(r.date).padStart(2, '0') : '';   // วันเดินทางของห้อง -> yyyy-MM-dd
+    if (!LD || Date.now() - LD.at > 60000) loadLD();
+    if (LD) {   // นับรายคนตามคันที่ไปจริง (ห้องที่แยกคันไปหลายวัน อยู่ในทุกวันที่มีคนไป)
+      const tk = todayKey(), inList = {}; list.forEach(r => inList[r.room] = r);
+      const ent = []; LD.days.forEach(D => D.rooms.forEach(x => { if (inList[x.room]) ent.push(Object.assign({ day: D.day, due: D.due, mine: inList[x.room].mine }, x)); }));
+      dayPick([...new Set(ent.map(e => e.day))].sort());
+      const lst = DAY === 'all' ? ent : ent.filter(e => e.day === DAY), gone = lst.filter(e => e.day <= tk);
+      const sN = gone.reduce((a, e) => a + e.n, 0), sS = gone.reduce((a, e) => a + e.sent, 0), oN = gone.reduce((a, e) => a + e.onl, 0), oS = gone.reduce((a, e) => a + e.onSent, 0);
+      $('tot').innerHTML = `<div><b>${sS}/${sN}</b><span>ส่งบันทึก (คนที่ไป)</span></div><div><b>${oS}/${oN}</b><span>งานออนไลน์ (ไม่ได้ไป)</span></div><div><b>${Math.max(sN - sS, 0) + Math.max(oN - oS, 0)}</b><span>ยังไม่ส่ง</span></div><div><b>${sN ? Math.round(sS / sN * 100) : 0}%</b><span>ส่งบันทึกแล้ว</span></div>`;
+      const dn = d => { const n = Number(d.slice(8)); return (WD[n] || n) + ' ธ.ค.'; };
+      const card = e => { const full = e.sent === e.n && e.onSent === e.onl, go = e.day <= tk;
+        return `<div class="room" data-room="${esc(e.room)}"><div class="nm">ม.${esc(e.room)}<small>${e.split ? 'แยกคันไปหลายวัน' : ''}</small></div>
+        <div><div class="bar"><i class="l" style="width:${e.n ? Math.min(100, e.sent / e.n * 100) : 0}%"></i></div><div class="cnt">บันทึก ${e.sent}/${e.n} คน${e.late ? ` <span class="warn">(ช้า ${e.late})</span>` : ''}${e.onl ? ` · ออนไลน์ ${e.onSent}/${e.onl}` : ''}${e.split ? ' · <span class="hint">นับเฉพาะคนที่ไปวันนี้</span>' : ''} ${e.mine ? '<span class="mine">· ห้องของฉัน</span>' : ''}</div></div>
+        <span class="lg ${!go ? 'n' : full ? 'y' : e.sent ? 'y' : 'n'}">${!go ? 'รอวันไป' : full ? '✅ ครบ' : (e.n ? Math.round(e.sent / e.n * 100) : 0) + '%'}</span></div>`; };
+      const sorted = a => a.slice().sort((x, y) => (x.day <= tk ? (x.sent === x.n && x.onSent === x.onl ? 1 : 0) - (y.sent === y.n && y.onSent === y.onl ? 1 : 0) : 0) || (x.n ? x.sent / x.n : 1) - (y.n ? y.sent / y.n : 1) || roomSort_c(x.room, y.room));
+      const days = [...new Set(lst.map(e => e.day))].sort();
+      $('rooms').innerHTML = days.map(d => { const g = lst.filter(e => e.day === d), gn = g.reduce((a, e) => a + e.n, 0), gs = g.reduce((a, e) => a + e.sent, 0), done = g.filter(e => e.sent === e.n && e.onSent === e.onl).length;
+        return `<div class="dgh"><b>${esc(dn(d))}</b>${d > tk ? '<span>ยังไม่ถึงวันเดินทาง</span>' : `<span>บันทึก ${gs}/${gn} คน · ครบ ${done}/${g.length} ห้อง · กำหนดส่ง ${esc(g[0].due.replace(/ 2569$/, ''))}${d === tk ? ' · เดินทางวันนี้' : ''}</span>`}</div>`
+          + (d > tk ? g.sort((x, y) => roomSort_c(x.room, y.room)) : sorted(g)).map(card).join(''); }).join('') || '<div class="card hint">ไม่มีห้องที่มีสิทธิ์ดู</div>';
+      show('vHome'); return;
+    }
     const lsAll = list; dayPick([...new Set(lsAll.map(rk).filter(Boolean))].sort());
     const lst = DAY === 'all' ? lsAll : lsAll.filter(r => rk(r) === DAY);
     const ls = lst.reduce((s, r) => s + r.lsent, 0), trp = lst.filter(r => r.traveled).reduce((s, r) => s + r.tgt, 0);
