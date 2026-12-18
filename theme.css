@@ -1,5 +1,4 @@
 /* ===== ธีมสดใส "ออกเดินทาง" · ใช้ร่วมทุกหน้า (โหลดหลังสไตล์เดิมของแต่ละหน้า) ===== */
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600;700&display=swap');
 :root{--g:#2563eb;--g2:#e0ecff;--gd:#1e40af;--b:#0ea5e9;--r:#ef4444;--red:#ef4444;--r2:#fee2e2;--bg:#f6f8fc;--line:#e7ebf3;--ink:#172033;--txt:#172033;--mut:#64708a;--y:#fff1c2;--yi:#9a5b00;
   --c1:#ff7a59;--c2:#ffb703;--c3:#22c55e;--c4:#06b6d4;--c5:#8b5cf6;--rad:18px;--sh1:0 2px 6px rgba(30,50,110,.06),0 8px 24px rgba(30,50,110,.07)}
 body{font-family:'IBM Plex Sans Thai Looped',Sarabun,system-ui,sans-serif!important;background:var(--bg) radial-gradient(1100px 420px at 100% -8%,#ffe8d6 0,transparent 60%) no-repeat;color:var(--ink);-webkit-font-smoothing:antialiased}

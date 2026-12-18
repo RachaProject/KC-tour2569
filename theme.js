@@ -24,6 +24,7 @@
     .sort((a, b) => b.length - a.length);
   const RX = new RegExp('(' + W.join('|') + ')');
   const UNIT = /(\d[\d/.,%:]*) (คน|ห้อง|คัน|วัน|ครั้ง|ชม\.|นาที|ตัว|รูป|จาก|น\.|บาท)/g;
+  const FLEX = '.lg,.st,.pill,.chip,.seg,.tot b,.ti,.zsbx,.kcBus';
   const SKIP = { INPUT: 1, TEXTAREA: 1, SCRIPT: 1, STYLE: 1, SELECT: 1, OPTION: 1, PRE: 1, CODE: 1 };
   function sp(s) {
     return s.replace(/ · /g, '\u00A0· ')                              // จุดคั่นติดคำหน้า ตัดหลังจุด
@@ -38,7 +39,7 @@
     if (!/[\u0E00-\u0E7F\d]/.test(n.data)) return;
     const t = sp(n.data); if (t !== n.data) n.data = t;
     const parts = t.split(RX); if (parts.length < 2) return;
-    const d = getComputedStyle(p).display; if (/flex|grid/.test(d)) return;   // ป้าย/ปุ่มแบบ flex ไม่ต้องห่อ
+    if (p.closest && p.closest(FLEX)) return;   // ป้าย/ปุ่มแบบ flex ไม่ต้องห่อ (เช็กจากคลาส ไม่คำนวณสไตล์ จะได้เร็ว)
     const f = document.createDocumentFragment();
     parts.forEach((x, i) => { if (!x) return; if (i % 2) { const e = document.createElement('span'); e.className = 'kcw'; e.textContent = x; f.appendChild(e); } else f.appendChild(document.createTextNode(x)); });
     p.replaceChild(f, n);
@@ -53,9 +54,10 @@
   }
   function start() {
     walk(document.body);
-    new MutationObserver(ms => ms.forEach(m => {
-      if (m.type === 'characterData') walk(m.target); else m.addedNodes.forEach(walk);
-    })).observe(document.body, { childList: true, subtree: true, characterData: true });
+    let q = [], on = false;   // รวมการเปลี่ยนแปลงทั้งเฟรมแล้วจัดการทีเดียว
+    const run = () => { on = false; const list = q; q = []; list.forEach(n => n.isConnected && walk(n)); };
+    new MutationObserver(ms => { ms.forEach(m => { if (m.type === 'characterData') q.push(m.target); else m.addedNodes.forEach(n => q.push(n)); });
+      if (!on && q.length) { on = true; requestAnimationFrame(run); } }).observe(document.body, { childList: true, subtree: true, characterData: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
