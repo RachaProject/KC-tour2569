@@ -632,7 +632,8 @@ function renderHome() {
     if (LD && LD.days) {   // นับรายคนตามคันที่ไปจริง (ห้องที่แยกคันไปหลายวัน อยู่ในทุกวันที่มีคนไป)
       const tk = todayKey(), inList = {}; list.forEach(r => inList[r.room] = r);
       const ent = []; LD.days.forEach(D => D.rooms.forEach(x => { if (inList[x.room]) ent.push(Object.assign({ day: D.day, due: D.due, mine: inList[x.room].mine }, x)); }));
-      dayPick([...new Set(ent.map(e => e.day))].sort());
+      const allGone = ent.length > 0 && ent.every(e => e.day <= tk);   // เดินทางครบทุกวันแล้ว → ดูตามระดับชั้น ไม่แยกวัน/คัน
+      if (allGone) { DAY = 'all'; $('dayChips').classList.add('hide'); } else dayPick([...new Set(ent.map(e => e.day))].sort());
       const lst = DAY === 'all' ? ent : ent.filter(e => e.day === DAY), gone = lst.filter(e => e.day <= tk);
       const sN = gone.reduce((a, e) => a + e.n, 0), sS = gone.reduce((a, e) => a + e.sent, 0), oN = gone.reduce((a, e) => a + e.onl, 0), oS = gone.reduce((a, e) => a + e.onSent, 0);
       $('tot').innerHTML = `<div><b>${sS}/${sN}</b><span>ไปแล้ว</span></div><div><b>${oS}/${oN}</b><span>ออนไลน์</span></div><div><b>${Math.max(sN - sS, 0) + Math.max(oN - oS, 0)}</b><span>ยังไม่ส่ง</span></div><div><b>${sN ? Math.round(sS / sN * 100) : 0}%</b><span>ส่งแล้ว</span></div>`;
@@ -645,6 +646,15 @@ function renderHome() {
         <div>${line('🚌', 'ไป', e.sent, e.n, e.late, go)}${e.onl ? line('💻', 'ออนไลน์', e.onSent, e.onl, 0, go) : ''}${e.split ? '<div class="hint" style="font-size:12px">นับเฉพาะคนที่ไปวันนี้</div>' : ''}</div>
         <span class="lg ${!go ? 'n' : full ? 'y' : 'n'}">${!go ? 'รอวันไป' : full ? '✅ ครบ' : 'ยังไม่ครบ'}</span></div>`; };
       const sorted = a => a.slice().sort((x, y) => (x.day <= tk ? (x.sent === x.n && x.onSent === x.onl ? 1 : 0) - (y.sent === y.n && y.onSent === y.onl ? 1 : 0) : 0) || (x.n ? x.sent / x.n : 1) - (y.n ? y.sent / y.n : 1) || roomSort_c(x.room, y.room));
+      if (allGone) {   // รวมห้องที่แยกคันไปหลายวันเป็นการ์ดเดียว แล้วจัดกลุ่มตามชั้น
+        const M = {}; lst.forEach(e => { const m = M[e.room] || (M[e.room] = { room: e.room, day: e.day, mine: e.mine, n: 0, sent: 0, late: 0, onl: 0, onSent: 0 });
+          ['n', 'sent', 'late', 'onl', 'onSent'].forEach(k => m[k] += e[k] || 0); });
+        const rs = Object.keys(M).map(k => M[k]), gs = [...new Set(rs.map(e => Number(e.room.split('/')[0])))].sort((x, y) => x - y);
+        $('rooms').innerHTML = gs.map(g => { const G = rs.filter(e => Number(e.room.split('/')[0]) === g), sum = k => G.reduce((a, e) => a + e[k], 0), done = G.filter(e => e.sent === e.n && e.onSent === e.onl).length;
+          return `<div class="dgh"><b>ม.${g}</b><span>🚌 ไปทัศนศึกษา ส่ง ${sum('sent')}/${sum('n')} · 💻 ออนไลน์ ส่ง ${sum('onSent')}/${sum('onl')} · ครบ ${done}/${G.length} ห้อง</span></div>`
+            + sorted(G).map(e => card(Object.assign({}, e, { split: false }))).join(''); }).join('') || '<div class="card hint">ไม่มีห้องที่มีสิทธิ์ดู</div>';
+        show('vHome'); return;
+      }
       const days = [...new Set(lst.map(e => e.day))].sort();
       $('rooms').innerHTML = days.map(d => { const g = lst.filter(e => e.day === d), gn = g.reduce((a, e) => a + e.n, 0), gs = g.reduce((a, e) => a + e.sent, 0), done = g.filter(e => e.sent === e.n && e.onSent === e.onl).length;
         return `<div class="dgh"><b>${esc(dn(d))}</b>${d > tk ? '<span>ยังไม่ถึงวันเดินทาง</span>' : `<span>🚌 ไปทัศนศึกษา ส่ง ${gs}/${gn} · 💻 ออนไลน์ ส่ง ${g.reduce((a, e) => a + e.onSent, 0)}/${g.reduce((a, e) => a + e.onl, 0)} · ครบ ${done}/${g.length} ห้อง · กำหนดส่ง ${esc(g[0].due.replace(/ 2569$/, ''))}${d === tk ? ' · เดินทางวันนี้' : ''}</span>`}</div>`
