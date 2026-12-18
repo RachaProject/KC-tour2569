@@ -233,6 +233,19 @@ textarea.cp{width:100%;min-height:220px;font:13px/1.4 monospace;padding:8px;bord
 .zstb td.zsbar{width:110px;min-width:90px}.zstb tr.zstt td{border-top:2px solid #cbd5e1;font-weight:700;background:#f8fafc}
 .zstb .zc1{background:#eff6ff}.zstb .zc2{background:#faf5ff}.zstb .zc3{background:#f0fdf4}
 @media (max-width:700px){.zssum .zskr{flex-wrap:wrap}.zssum .zsar{display:none}.zssum .zsk{flex:1 1 45%}}
+.zq{background:#fff;border-radius:20px;padding:14px;box-shadow:0 6px 20px rgba(15,23,42,.08);color:#0f172a}
+.zq h3{margin:0;font-size:17px;line-height:1.35}.zqa{font-size:12px;color:#475569;margin:1px 0 10px}
+.zqbig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.zqb{border-radius:12px;padding:8px 3px;text-align:center;background:color-mix(in srgb,var(--c) 10%,#fff);border-top:4px solid var(--c)}
+.zqb>span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:2.6em;font-size:11.5px;font-weight:700;color:#334155;line-height:1.3}.zqb b{display:block;font-size:20px;line-height:1.2;color:var(--c)}.zqb small{display:block;font-size:11px;color:#334155;line-height:1.3}
+.zqh,.zqr{display:grid;grid-template-columns:46px minmax(0,1fr) 54px 44px;gap:8px;align-items:center}
+.zqh{font-size:11.5px;color:#475569;font-weight:600;margin:12px 0 2px}.zqh .zqc,.zqh .zqw{font-size:11.5px}
+.zqr{padding:7px 0;border-top:1px solid #e2e8f0}
+.zqg{font-weight:700;font-size:16px;color:#1d4ed8;line-height:1.15}.zqg em{font-style:normal;font-size:11px}.zqg small{display:block;font-size:11px;color:#475569;font-weight:600}
+.zqt{position:relative;height:14px;background:#e2e8f0;border-radius:9px;overflow:hidden}.zqt i{position:absolute;left:0;top:0;bottom:0;border-radius:9px}.zqt .c{background:#93c5fd}.zqt .w{background:#16a34a}
+.zqs{font-size:11.5px;color:#dc2626;font-weight:600;margin-top:2px}.zqn{color:#64748b}
+.zqc{text-align:right;color:#2563eb;font-weight:700;font-size:15px}.zqw{text-align:right;color:#15803d;font-weight:700;font-size:17px}
+.zql{font-size:11.5px;color:#334155;margin-top:8px;line-height:1.7}.zql i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="theme.css">
@@ -313,7 +326,7 @@ textarea.cp{width:100%;min-height:220px;font:13px/1.4 monospace;padding:8px;bord
       <div class="line" style="margin:10px 0 0"><button class="btn" id="cpRoom">📋 คัดลอกข้อความติดตามไป LINE</button></div>
     </div>
     <div class="card hide" id="goCard">
-      <div class="step">ขั้นที่ 1</div><b>ยืนยันรายชื่อนักเรียนที่ไป</b>
+      <div class="step">ขั้นที่ 1</div><b>ยืนยันรายชื่อนักเรียนที่ประสงค์ไป</b>
       <div class="hint" id="gHint"></div>
       <div class="cnt" id="gCnt" style="margin:6px 0"></div>
       <button class="btn sec hide" id="gOpen" style="min-height:36px;font-size:14px">ดู / แก้รายชื่อผู้ไป</button>
@@ -1389,45 +1402,27 @@ function wentCell(r, small) {
   return `<b>${sNum(r.mo)}</b>${small ? '<em>' : ' <small>'}${sPct(r.mo, r.plan)}${small ? '</em>' : '</small>'}`
     + `<em class="zsab">ขาด ${r.ab} · ลา ${r.la}</em>` + (r.checked < r.units ? `<em class="zswt">ไปแล้ว ${r.checked} จาก ${r.units} รอบ</em>` : '');
 }
-/* แนวตั้ง: หน้าแอดมิน */
+/* การ์ดสรุปยอด (ใช้ทั้งหน้าสรุปยอด รูปส่ง LINE และหน้าแดชบอร์ด) */
+function sumCard(d) {
+  if (!d || !d.pre) return '';
+  const R = sumRows(d), T = sumTot(R), noAtt = !d.att, part = r => r.checked > 0 && r.checked < r.units;
+  const bx = (c, l, v, sub) => `<div class="zqb" style="--c:${c}"><span><span>${l}</span></span><b>${v}</b><small>${sub}</small></div>`;
+  const row = r => `<div class="zqr"><div class="zqg">ม.${r.g}${part(r) ? '<em>⏳</em>' : ''}<small>${sNum(r.n)} คน</small></div>
+    <div><div class="zqt"><i class="c" style="width:${r.n ? r.go / r.n * 100 : 0}%"></i>${r.checked ? `<i class="w" style="width:${r.n ? r.mo / r.n * 100 : 0}%"></i>` : ''}</div>
+    <div class="zqs">${r.checked ? `ขาด ${r.ab} · ลา ${r.la}` : '<span class="zqn">ยังไม่ถึงวันเดินทาง</span>'}</div></div>
+    <div class="zqc">${sNum(r.go)}</div><div class="zqw">${r.checked ? sNum(r.mo) : '-'}</div></div>`;
+  return `<div class="zq" id="zqCard"><h3>📊 สรุปยอดทัศนศึกษา ปีการศึกษา 2569</h3><div class="zqa">${esc(sumStamp(d))}</div>
+    <div class="zqbig">${bx('#334155', 'นักเรียน<br>ทั้งหมด', sNum(T.n), 'คน<br>(SGS)')}${bx('#2563eb', 'ประสงค์ไป', sNum(T.go), 'ไม่ประสงค์ไป<br>' + sNum(T.nogo))}${bx('#7c3aed', 'ผู้ปกครอง<br>อนุญาต', sNum(T.ok), 'ไม่อนุญาต<br>' + sNum(T.no))}${bx('#15803d', 'ไปจริง', noAtt ? '-' : sNum(T.mo), noAtt ? 'รออัปเดต<br>ระบบ' : 'ขาด ' + T.ab + '<br>ลา ' + T.la)}</div>
+    <div class="zqh"><div>ชั้น</div><div>แถบเต็ม = ทั้งหมดของชั้น</div><div class="zqc">ประสงค์ไป</div><div class="zqw">ไปจริง</div></div>
+    ${R.map(row).join('')}
+    <div class="zql"><i style="background:#93c5fd"></i><b>ประสงค์ไป</b> = นักเรียนที่ครูที่ปรึกษายืนยันรายชื่อว่าไป<br><i style="background:#16a34a"></i><b>ไปจริง</b> = ครูเช็กชื่อว่ามาตอนขึ้นรถ${R.some(part) ? '<br>⏳ ชั้นที่ยังเดินทางไม่ครบ ยอดไปจริงจะเพิ่มอีก' : ''}</div></div>`;
+}
 function drawSumBn(d) {
   const box = $('sumBn'); if (!box || !d || !d.pre) return;
-  const R = sumRows(d), T = sumTot(R), noAtt = !d.att;
-  const st = (n, l, v, sub, w) => `<div class="zfs"><div class="zfl"><span>${n}. ${l}</span><b>${sNum(v)}</b></div><div class="zftb"><i style="width:${Math.min(100, w)}%"></i></div><small>${sub}</small></div>`;
-  box.innerHTML = `<div class="zsbn" id="sbnCard"><div class="zsbt"><h3>📊 สรุปยอดทัศนศึกษา ปีการศึกษา 2569</h3><p>${esc(d.school || '')} · ${esc(sumStamp(d))}</p>
-    ${st(1, 'นักเรียนทั้งหมด', T.n, R.length + ' ระดับชั้น', 100)}
-    ${st(2, 'ยืนยันไป', T.go, sPct(T.go, T.n) + ' ของทั้งหมด · ไม่ไป ' + T.nogo, T.n ? T.go / T.n * 100 : 0)}
-    ${st(3, 'ผู้ปกครองอนุญาต', T.ok, sPct(T.ok, T.n) + ' ของทั้งหมด · ไม่อนุญาต ' + T.no + ' · ยังไม่ได้รับ ' + T.blank, T.n ? T.ok / T.n * 100 : 0)}
-    ${noAtt ? '<div class="zfs"><small>4. ไปจริง: รอวางโค้ดอัปเดตระบบ (Docs.gs)</small></div>' : st(4, 'ไปจริง', T.mo, sPct(T.mo, T.plan) + ' ของผู้มีชื่อไป (เช็กชื่อแล้ว) · ขาด ' + T.ab + ' · ลา ' + T.la, T.plan ? T.mo / T.plan * 100 : 0)}</div>
-    <div class="zsbl"><div class="zshd"><div>ชั้น</div><div class="zscl"><div>ยืนยันไป<br><small>% ของทั้งหมด</small></div><div>ผู้ปกครองอนุญาต<br><small>% ของทั้งหมด</small></div><div>ไปจริง<br><small>% ของผู้มีชื่อไป</small></div></div></div>
-    ${R.map(r => `<div class="zsgr"><div class="zsgn">ม.${r.g}<small>${r.n} คน</small></div><div class="zscl">
-      <div><b>${sNum(r.go)}</b><em>${sPct(r.go, r.n)}</em></div>
-      <div><b>${sNum(r.ok)}</b><em>${sPct(r.ok, r.n)}</em>${r.blank ? `<em class="zswt">ยังไม่ได้รับ ${r.blank}</em>` : ''}${r.no ? `<em class="zsno">ไม่อนุญาต ${r.no}</em>` : ''}</div>
-      <div>${wentCell(r, true)}</div></div>${sumStack(r)}</div>`).join('')}
-    ${sumLegend()}<div class="zsnt">แถบสีแต่ละชั้น = นักเรียนทั้งหมดของชั้น (100%) · ไปจริง = นักเรียนที่ครูเช็กชื่อว่า "มา" ตอนขึ้นรถ</div></div></div>
-    <button class="btn w" id="sbnSave" style="margin-top:8px">📥 บันทึกเป็นรูป ส่ง LINE</button>`;
-  $('sbnSave').onclick = () => saveImg($('sbnCard'), 'สรุปยอดทัศนศึกษา_2569.png');
+  box.innerHTML = sumCard(d) + '<button class="btn w" id="sbnSave" style="margin-top:10px">📥 บันทึกเป็นรูป ส่ง LINE</button>';
+  $('sbnSave').onclick = () => saveImg($('zqCard'), 'สรุปยอดทัศนศึกษา_2569.png');
 }
-/* แนวนอน: หน้าแดชบอร์ด */
-function sumTable(d) {
-  if (!d || !d.pre) return '';
-  const R = sumRows(d), T = sumTot(R), noAtt = !d.att;
-  const k = (n, l, v, sub, c) => `<div class="zsk" style="--c:${c}"><div class="zskn">ขั้นที่ ${n}</div><div class="zskl">${l}</div><div class="zskv">${v}</div><div class="zsks">${sub}</div></div>`;
-  const tr = (r, tot) => `<tr${tot ? ' class="zstt"' : ''}><td class="zsg">${tot ? 'รวม' : 'ม.' + r.g}</td><td>${sNum(r.n)}</td>
-    <td><b>${sNum(r.go)}</b> <small>${sPct(r.go, r.n)}</small></td><td>${sNum(r.nogo)}</td>
-    <td><b>${sNum(r.ok)}</b> <small>${sPct(r.ok, r.n)}</small></td><td>${r.no}</td><td class="${r.blank ? 'zswt' : ''}">${r.blank}</td>
-    <td>${r.checked ? `<b>${sNum(r.mo)}</b> <small>${sPct(r.mo, r.plan)}</small>${r.checked < r.units ? `<div class="zswt" style="font-size:11px">ไปแล้ว ${r.checked} จาก ${r.units} รอบ</div>` : ''}` : `<span class="zsna">${noAtt ? 'รออัปเดต' : 'ยังไม่ถึงวัน'}</span>`}</td>
-    <td class="zsr">${r.checked ? r.ab : '-'}</td><td class="zsr">${r.checked ? r.la : '-'}</td><td class="zsbar">${tot ? '' : sumStack(r)}</td></tr>`;
-  return `<div class="card zssum"><h2 style="margin:0">📊 สรุปยอดทัศนศึกษา ปีการศึกษา 2569</h2><div class="hint">ไล่ตามขั้นตอน: นักเรียนทั้งหมด → ยืนยันไป → ผู้ปกครองอนุญาต → ไปจริง</div>
-    <div class="zskr">${k(1, 'นักเรียนทั้งหมด', sNum(T.n), R.length + ' ระดับชั้น', '#334155')}<div class="zsar">›</div>
-    ${k(2, 'ยืนยันไป', sNum(T.go), sPct(T.go, T.n) + ' ของทั้งหมด<br>ไม่ไป ' + T.nogo, '#2563eb')}<div class="zsar">›</div>
-    ${k(3, 'ผู้ปกครองอนุญาต', sNum(T.ok), sPct(T.ok, T.n) + ' ของทั้งหมด<br>ไม่อนุญาต ' + T.no + ' · ยังไม่ได้รับ ' + T.blank, '#7c3aed')}<div class="zsar">›</div>
-    ${k(4, 'ไปจริง', noAtt ? '-' : sNum(T.mo), noAtt ? 'รอวางโค้ดอัปเดตระบบ' : sPct(T.mo, T.plan) + ' ของผู้มีชื่อไป (เช็กชื่อแล้ว)<br>ขาด ' + T.ab + ' · ลา ' + T.la, '#16a34a')}</div>
-    <div class="zstw"><table class="zstb"><tr><th rowspan="2" style="text-align:left">ชั้น</th><th rowspan="2">นักเรียน<br>ทั้งหมด</th><th colspan="2" class="zc1">ขั้นที่ 2 ยืนยัน</th><th colspan="3" class="zc2">ขั้นที่ 3 ใบขออนุญาตผู้ปกครอง</th><th colspan="3" class="zc3">ขั้นที่ 4 วันเดินทาง</th><th rowspan="2">สัดส่วน<br>ทั้งชั้น</th></tr>
-    <tr><th class="zc1">ยืนยันไป<br><small>% ของทั้งหมด</small></th><th class="zc1">ไม่ไป</th><th class="zc2">อนุญาต<br><small>% ของทั้งหมด</small></th><th class="zc2">ไม่อนุญาต</th><th class="zc2">ยังไม่ได้รับ</th><th class="zc3">ไปจริง<br><small>% ของผู้มีชื่อไป</small></th><th class="zc3">ขาด</th><th class="zc3">ลา</th></tr>
-    ${R.map(r => tr(r)).join('')}${tr(T, true)}</table></div>
-    ${sumLegend()}<div class="hint">% ไปจริง คิดจากนักเรียนที่มีชื่อไปในรอบที่เช็กชื่อแล้ว (ห้องต่อวันเดินทาง) · ไปจริง = นักเรียนที่ครูเช็กชื่อว่า "มา"</div></div>`;
-}
+function sumTable(d) { return d && d.pre ? `<div style="max-width:560px;margin:0 auto 14px">${sumCard(d)}</div>` : ''; }
 /* บันทึกส่วนของหน้าเป็นรูป (html2canvas จาก cdnjs โหลดเมื่อกดครั้งแรก) */
 function saveImg(el, name) {
   const go = () => html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true }).then(cv => cv.toBlob(b => {
