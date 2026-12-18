@@ -582,7 +582,7 @@ function renderHome() {
       dayPick([...new Set(ent.map(e => e.day))].sort());
       const lst = DAY === 'all' ? ent : ent.filter(e => e.day === DAY), gone = lst.filter(e => e.day <= tk);
       const sN = gone.reduce((a, e) => a + e.n, 0), sS = gone.reduce((a, e) => a + e.sent, 0), oN = gone.reduce((a, e) => a + e.onl, 0), oS = gone.reduce((a, e) => a + e.onSent, 0);
-      $('tot').innerHTML = `<div><b>${sS}/${sN}</b><span>🚌 ไปแล้ว</span></div><div><b>${oS}/${oN}</b><span>💻 ออนไลน์</span></div><div><b>${Math.max(sN - sS, 0) + Math.max(oN - oS, 0)}</b><span>⏳ ยังไม่ส่ง</span></div><div><b>${sN ? Math.round(sS / sN * 100) : 0}%</b><span>📈 ส่งแล้ว</span></div>`;
+      $('tot').innerHTML = `<div><b>${sS}/${sN}</b><span>ไปแล้ว</span></div><div><b>${oS}/${oN}</b><span>ออนไลน์</span></div><div><b>${Math.max(sN - sS, 0) + Math.max(oN - oS, 0)}</b><span>ยังไม่ส่ง</span></div><div><b>${sN ? Math.round(sS / sN * 100) : 0}%</b><span>ส่งแล้ว</span></div>`;
       const dn = d => { const n = Number(d.slice(8)); return (WD[n] || n) + ' ธ.ค.'; };
       const pc = (a, b) => b ? Math.round(a / b * 100) : 0;
       const line = (ic, t, a, b, late, go) => `<div class="lr"><span class="lt">${ic} ${t}</span><div class="bar"><i class="l" style="width:${b ? Math.min(100, a / b * 100) : 0}%"></i></div>
