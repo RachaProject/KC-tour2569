@@ -51,6 +51,8 @@ textarea{min-height:110px;resize:vertical}
 .bus.full{opacity:.5;cursor:not-allowed}
 .bus .seat{float:right;font-weight:700;font-size:15px;color:var(--g)}.bus.full .seat{color:var(--red)}
 </style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
 </head>
 <body>
 <header><h1>ส่งบันทึกการเข้าร่วมกิจกรรม</h1><p id="sub">ทัศนศึกษาแหล่งเรียนรู้</p><a href="./">⌂ กลับหน้าแรก</a></header>
@@ -92,7 +94,7 @@ textarea{min-height:110px;resize:vertical}
     <button class="btn" type="button" onclick="location.reload()" style="background:#fff;color:var(--g);border:1.5px solid var(--g)">ส่งของคนอื่น / กลับ</button></div>
 </div>
 <div id="cfg" data-mode="" class="hide"></div>
-<div id="overlay"><div id="ovText">กำลังส่ง...</div></div>
+<div id="overlay"><div><div id="ovText" class="kcTxt">กำลังส่ง...</div></div></div>
 <script>
 {
 let CFG = null, ST = null, photos = [];
