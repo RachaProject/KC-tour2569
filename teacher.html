@@ -133,6 +133,7 @@ textarea.cp{width:100%;min-height:220px;font:13px/1.4 monospace;padding:8px;bord
 #vDash .br{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 44px;gap:8px;align-items:center;padding:4px 0;font-size:14px}
 #vDash .bt{position:relative;height:12px;background:#eef2ef;border-radius:4px}#vDash .bf{position:absolute;left:0;top:0;bottom:0;background:#1e7b4f;border-radius:0 4px 4px 0;min-width:3px}#vDash .bv{text-align:right;font-weight:700}
 @media (max-width:520px){#vDash .card{overflow-x:auto}#vDash table{font-size:13px}#vDash td,#vDash th{padding:6px 3px}#vDash .sb{min-width:44px}}
+#vReg table{width:100%;border-collapse:collapse;font-size:15px}#vReg th{text-align:left;font-size:13px;color:#5d6f63;font-weight:600;padding:4px 6px;border-bottom:1px solid #e3e9e5}#vReg td{padding:8px 6px;border-bottom:1px solid #f0f3f1;vertical-align:top}#vReg tr.ok td{background:#eef8f1}#vReg .ck{width:26px;height:26px;accent-color:#1e7b4f}#vReg .rb{font-size:12px;color:#1e7b4f}#vReg h3{margin:4px 0 6px;font-size:17px;display:flex;gap:8px;align-items:baseline}#vReg h3 small{font-weight:400;color:#5d6f63;font-size:13px}
 #vDash .pill{display:inline-block;border-radius:999px;padding:0 8px;font-size:12.5px;font-weight:700;background:#e6f3ec}
 /* ---------- นำเสนอโครงการ ---------- */
 #vPres{position:fixed;inset:0;z-index:7;background:#16241c;display:flex;flex-direction:column}
@@ -234,7 +235,8 @@ textarea.cp{width:100%;min-height:220px;font:13px/1.4 monospace;padding:8px;bord
         <button class="btn w" id="schBtn" style="margin-top:10px">🗓 จัดการกำหนดการ (วันเดินทาง · คันรถ · สถานที่ · ครูผู้ควบคุม)</button>
         <button class="btn sec w" id="sumBtn" style="margin-top:8px">🖼 ภาพสรุปครูผู้ควบคุมรายวัน</button>
         <button class="btn sec w" id="docBtn" style="margin-top:8px">📄 สร้างเอกสาร (แบบลงทะเบียน · สมุดบันทึก · งานออนไลน์)</button>
-        <button class="btn sec w" id="satBtn" style="margin-top:8px">📊 แดชบอร์ดความพึงพอใจ เรียลไทม์ (นักเรียน · ครู)</button></div>
+        <button class="btn sec w" id="satBtn" style="margin-top:8px">📊 แดชบอร์ดความพึงพอใจ เรียลไทม์ (นักเรียน · ครู)</button>
+        <button class="btn sec w" id="regBtn" style="margin-top:8px">📋 เช็กลิสต์รับคืนใบลงทะเบียน (ครูประจำรถ)</button></div>
       <button class="btn w hide" id="dashBtn" style="margin-top:10px;flex-direction:column;gap:0;line-height:1.3;padding:8px 12px;background:#1f4e8c;border-color:#1f4e8c;color:#fff;font-size:17px;min-height:54px;box-shadow:0 2px 6px rgba(31,78,140,.25)">📈 แดชบอร์ดภาพรวม<span style="display:block;font-size:13px;font-weight:400;opacity:.9">ก่อนเดินทาง · วันเดินทาง · หลังเดินทาง · ความพึงพอใจ</span></button>
       <button class="btn w hide" id="presBtn" style="margin-top:8px;background:#6b3fa0;border-color:#6b3fa0;color:#fff;font-size:17px;min-height:54px;flex-direction:column;gap:0;line-height:1.3;padding:8px 12px;box-shadow:0 2px 6px rgba(107,63,160,.25)">🎤 นำเสนอโครงการ<span style="display:block;font-size:13px;font-weight:400;opacity:.9">สไลด์เต็มจอ ข้อมูล + รูปจากระบบ สำหรับผู้มาประเมิน</span></button>
       <details id="rsBox" class="hide" style="margin-top:6px"><summary class="hint">🔑 รีเซ็ตรหัสผ่านครู (ลืมรหัส)</summary>
@@ -350,6 +352,14 @@ textarea.cp{width:100%;min-height:220px;font:13px/1.4 monospace;padding:8px;bord
     <div id="sumWrap" style="overflow:hidden;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.08)"><div id="sumCard"></div></div>
     <div id="sumImgBox" class="hide" style="margin-top:12px"><div class="hint">ถ้าดาวน์โหลดไม่ได้ (มือถือ) กดค้างที่รูปด้านล่าง แล้วเลือกบันทึกรูป</div><img id="sumImg" style="width:100%;border-radius:10px;margin-top:6px"></div>
   </div>
+  <!-- เช็กลิสต์รับคืนใบลงทะเบียน (หัวหน้ากิจกรรม) -->
+  <div id="vReg" class="hide">
+    <button class="btn sec" id="regBack" style="margin-bottom:10px">← กลับ</button>
+    <div class="card" style="padding:12px 16px"><h2 style="margin:0">📋 รับคืนใบลงทะเบียน</h2>
+      <div class="hint">แตะช่องสี่เหลี่ยมเมื่อได้รับใบลงทะเบียนคืนจากครูประจำรถ · แตะอีกครั้งเพื่อยกเลิก · เห็นเฉพาะหัวหน้ากิจกรรม</div>
+      <div id="regSum" style="font-size:18px;font-weight:700;margin-top:6px"></div></div>
+    <div id="regBody"></div>
+  </div>
   <!-- จัดการกำหนดการ (หัวหน้ากิจกรรม) -->
   <div id="vSched" class="hide">
     <button class="btn sec" id="schBack" style="margin-bottom:10px">← กลับ</button>
@@ -387,15 +397,15 @@ const store = { get(){ try { return localStorage.getItem('tsk_tok'); } catch(e){
 function call(fn, args, ok, quiet) {   // quiet = โหลดเบื้องหลัง ไม่บังหน้าจอ
   if (!quiet) $('busy').style.display = 'flex';
   google.script.run.withSuccessHandler(r => { $('busy').style.display = 'none';
-      try { ok(r); } catch (err) { console.error(err); if (['vLogin', 'vHome', 'vRoom', 'vSched', 'vSum', 'vDocs', 'vSat', 'vDash'].every(x => $(x).classList.contains('hide'))) show('vHome'); ask('หน้าเว็บแสดงผลไม่สำเร็จ: ' + esc(err.message) + '<br><span class="hint">ลองรีเฟรชหน้า ถ้ายังไม่ได้ แจ้งหัวหน้ากิจกรรม</span>', null); } })
+      try { ok(r); } catch (err) { console.error(err); if (['vLogin', 'vHome', 'vRoom', 'vSched', 'vSum', 'vDocs', 'vSat', 'vDash', 'vReg'].every(x => $(x).classList.contains('hide'))) show('vHome'); ask('หน้าเว็บแสดงผลไม่สำเร็จ: ' + esc(err.message) + '<br><span class="hint">ลองรีเฟรชหน้า ถ้ายังไม่ได้ แจ้งหัวหน้ากิจกรรม</span>', null); } })
     .withFailureHandler(e => {
       $('busy').style.display = 'none';
       if (String(e.message).indexOf('SESSION') >= 0) { store.set(null); TOKEN = null; showLogin('หมดเวลาการใช้งาน กรุณาเข้าระบบใหม่'); return; }
-      if (['vLogin', 'vHome', 'vRoom', 'vSched', 'vSum', 'vDocs', 'vSat', 'vDash'].every(x => $(x).classList.contains('hide'))) { showLogin('โหลดข้อมูลไม่สำเร็จ: ' + e.message); return; }
+      if (['vLogin', 'vHome', 'vRoom', 'vSched', 'vSum', 'vDocs', 'vSat', 'vDash', 'vReg'].every(x => $(x).classList.contains('hide'))) { showLogin('โหลดข้อมูลไม่สำเร็จ: ' + e.message); return; }
       ask(esc(e.message), null);
     })[fn].apply(null, args);
 }
-function show(v) { ['vLogin','vHome','vRoom','vSched','vSum','vDocs','vSat','vDash'].forEach(x => $(x).classList.toggle('hide', x !== v)); $('outBtn').classList.toggle('hide', v === 'vLogin'); window.scrollTo(0, 0); }
+function show(v) { ['vLogin','vHome','vRoom','vSched','vSum','vDocs','vSat','vDash','vReg'].forEach(x => $(x).classList.toggle('hide', x !== v)); $('outBtn').classList.toggle('hide', v === 'vLogin'); window.scrollTo(0, 0); }
 function ask(html, yes) {
   $('mTxt').innerHTML = html; $('modal').style.display = 'flex'; $('mYes').disabled = false;
   $('mNo').classList.toggle('hide', !yes); $('mYes').textContent = yes ? 'ยืนยัน' : 'ตกลง';
@@ -1167,6 +1177,25 @@ $('satRe').onclick = () => loadSat(false);
 $('satG').onclick = e => { const b = e.target.closest('[data-g]'); if (b && !b.disabled) { SATG = b.dataset.g; drawSat(); } };
 $('satBack').onclick = () => { clearInterval(satTimer); if (HOME) { renderHome(); show('vHome'); } else loadHome(); };
 $('satBtn').onclick = openSat;
+/* ---------- เช็กลิสต์รับคืนใบลงทะเบียน (หัวหน้ากิจกรรม) ---------- */
+const REG_TH_M = ['', 'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+const REG_TH_D = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+function regDay(s) { const p = String(s).split('/'); if (p.length !== 3) return s; const y = +p[2] > 2400 ? +p[2] - 543 : +p[2]; const d = new Date(y, +p[1] - 1, +p[0]); return 'วัน' + REG_TH_D[d.getDay()] + 'ที่ ' + (+p[0]) + ' ' + REG_TH_M[+p[1]] + ' ' + (y + 543); }
+function openReg() { call('getRegCheck', [TOKEN], d => { show('vReg'); drawReg(d); }); }
+function drawReg(d) {
+  const L = d.list || [], ok = L.filter(b => b.ok).length;
+  $('regSum').textContent = 'รับคืนแล้ว ' + ok + ' จาก ' + L.length + ' คัน';
+  const days = []; L.forEach(b => { let g = days.find(x => x.date === b.date); if (!g) days.push(g = { date: b.date, list: [] }); g.list.push(b); });
+  $('regBody').innerHTML = days.map(g => '<div class="card"><h3>' + esc(regDay(g.date)) + ' <small>รับคืนแล้ว ' + g.list.filter(b => b.ok).length + ' จาก ' + g.list.length + ' คัน</small></h3>'
+    + '<table><tr><th style="width:34px"></th><th>คัน</th><th>ห้อง</th><th>ครูประจำรถ</th></tr>'
+    + g.list.map(b => '<tr class="' + (b.ok ? 'ok' : '') + '"><td><input type="checkbox" class="ck" data-k="' + esc(b.key) + '"' + (b.ok ? ' checked' : '') + '></td>'
+      + '<td style="white-space:nowrap"><b>ม.' + esc(b.grade) + ' คันที่ ' + esc(b.bus) + '</b>' + (b.ok ? '<div class="rb">✔ ' + esc(b.at) + '</div>' : '') + '</td>'
+      + '<td>' + b.rooms.map(esc).join('<br>') + '</td><td>' + esc(b.teachers).split(', ').join('<br>') + '</td></tr>').join('')
+    + '</table></div>').join('');
+}
+$('regBody').addEventListener('change', e => { const c = e.target.closest('.ck'); if (!c) return; c.disabled = true; call('setRegCheck', [TOKEN, c.dataset.k, c.checked], drawReg, true); });
+$('regBtn').onclick = openReg;
+$('regBack').onclick = () => { if (HOME) { renderHome(); show('vHome'); } else loadHome(); };
 /* ---------- แดชบอร์ดภาพรวม (หัวหน้ากิจกรรม · ผู้บริหาร) ---------- */
 let DASH = null, dashTimer = null;
 function openDash() { loadDash(false); }
