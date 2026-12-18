@@ -166,7 +166,7 @@ function check() {
 
 function buildSites(sites) {
   $('sites').innerHTML = sites.map((s, i) => `<div class="card"><h2>สถานที่ที่ ${i + 1} · ${esc(s)}</h2>
-    <label>รูปถ่ายของฉันที่สถานที่นี้</label>
+    <label>รูปถ่ายที่สถานที่นี้</label><div class="hint" style="margin:-2px 0 6px">📷 ใช้รูปที่ถ่ายเองที่สถานที่นี้ ไม่จำเป็นต้องเห็นหน้าตัวเอง · ถ้าไม่มีรูปจริง ๆ ใช้ภาพสถานที่นี้จากอินเทอร์เน็ตแทนได้</div>
     <div class="photo" data-i="${i}"><div id="phv${i}">📷 แตะเพื่อเลือกรูป</div><input type="file" accept="image/&#42;" data-i="${i}"></div>
     <label>${esc(CFG.q1)}</label><textarea id="l${i}" maxlength="${CFG.max}"></textarea><div class="cnt" id="cl${i}"></div>
     <label>${esc(CFG.q2)}</label><textarea id="m${i}" maxlength="${CFG.max}"></textarea><div class="cnt" id="cm${i}"></div></div>`).join('');
