@@ -79,6 +79,8 @@ textarea.cp{width:100%;min-height:220px;font:13px/1.4 monospace;padding:8px;bord
 .unit{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
 .qs{margin:8px 0;padding:8px 0;border-bottom:1px solid #eef2ef}.qs .sc{display:flex;gap:6px;margin-top:6px}.qs .sc button{flex:1;min-height:40px;border:1.5px solid #c7d3cb;border-radius:9px;background:#fff;font:inherit;font-weight:700}.qs .sc button.on{background:var(--g);border-color:var(--g);color:#fff}
 .lg.o{background:#fff4e5;color:#b26a00;font-weight:700}
+.exb{grid-column:2/4;justify-self:end;font:inherit;font-size:13px;padding:4px 10px;border-radius:8px;border:1px solid #d9e2dc;background:#fff;color:#5d6f63;margin-top:-4px}.exs{opacity:.75}.exs .exb{grid-column:auto;margin:0}
+.exr label{display:block;padding:8px 10px;border:1px solid #d9e2dc;border-radius:10px;margin-top:6px}.exr input[type=radio]{margin-right:8px}
 .mode button.off{opacity:.6}
 .mode button.off::after{content:"\A(ปิดแล้ว)";white-space:pre;font-size:11px;font-weight:400}
 .rph{margin:8px 0}
@@ -723,6 +725,21 @@ $('spList').onclick = e => {
   renderSplit();
 };
 $('spUndo').onclick = () => { SPLIT = {}; renderSplit(); };
+$('logList').addEventListener('click', e => {
+  const b = e.target.closest('[data-ex],[data-unex]'); if (!b || !ROOM) return;
+  if (b.dataset.unex) { const s = ROOM.students.find(x => x.id === b.dataset.unex);
+    return ask('ยกเลิก "ไม่ต้องติดตาม" ของ <b>' + esc(s ? s.name : '') + '</b><br>กลับมานับในยอดงานออนไลน์ตามปกติ', () => call('setExempt', [TOKEN, ROOM.room, b.dataset.unex, ''], r => { ROOM = r; renderRoom(); })); }
+  const s = ROOM.students.find(x => x.id === b.dataset.ex);
+  const R = ['ขาดเรียนนาน', 'ไม่มีตัวตน / ออกกลางคัน', 'ย้ายโรงเรียน'];
+  ask('<b>ไม่ต้องติดตามงานออนไลน์</b><br>' + esc(s ? s.no + '. ' + s.name : '') + '<div class="hint">ไม่นับในยอดงานออนไลน์และข้อความ LINE · ยกเลิกได้ภายหลัง</div><div class="exr">'
+    + R.map((t, i) => `<label><input type="radio" name="exr" value="${t}"${i ? '' : ' checked'}>${t}</label>`).join('')
+    + '<label><input type="radio" name="exr" value="">อื่น ๆ <input id="exO" maxlength="80" placeholder="ระบุเหตุผล" style="margin-top:6px"></label></div>', () => {
+      const v = (document.querySelector('input[name=exr]:checked') || {}).value, why = v || ($('exO') ? $('exO').value.trim() : '');
+      if (!why) return ask('กรุณาระบุเหตุผล', null);
+      call('setExempt', [TOKEN, ROOM.room, b.dataset.ex, why], r => { ROOM = r; renderRoom(); });
+    });
+  if ($('exO')) $('exO').addEventListener('focus', () => { const o = document.querySelector('input[name=exr][value=""]'); if (o) o.checked = true; });
+});
 $('spSave').onclick = () => call('saveSplit', [TOKEN, ROOM.room, Object.keys(SPLIT).map(id => ({ id: id, bus: SPLIT[id] }))], r => { ROOM = r; SPLIT = {}; if (nextMode(r) !== 'g') goNext('เลือกคันรถครบทุกคนแล้ว'); else renderRoom(); });
 function cur(s) { return Object.prototype.hasOwnProperty.call(EDIT, s.id) ? EDIT[s.id] : s.res; }
 function renderRoom() {
@@ -749,15 +766,18 @@ function renderRoom() {
   $('chkCard').classList.toggle('hide', MODE !== 'k'); $('repCard').classList.toggle('hide', MODE !== 'r');
   if (MODE === 'k') renderCheck(); if (MODE === 'r') renderReport();
   if (isLog) {
-    const shown = (i.gconf ? st : st.filter(s => cur(s) === 'อนุญาต' || s.logAt)).filter(s => !s.on), onl = r.students.filter(s => s.on);
+    const shown = (i.gconf ? st : st.filter(s => cur(s) === 'อนุญาต' || s.logAt)).filter(s => !s.on), onl = r.students.filter(s => s.on && !s.ex), exl = r.students.filter(s => s.on && s.ex), exOk = r.perm && r.perm.edit;
     const sent = shown.filter(s => s.logAt).length, onSent = onl.filter(s => s.onAt).length;
     const lateN = shown.filter(s => s.logAt && s.logLate).length, onLateN = onl.filter(s => s.onAt && s.onLate).length;
-    $('logHint').innerHTML = `ไปแล้ว ส่งบันทึก <b>${sent}</b> จาก ${shown.length} คน` + (lateN ? ` (ส่งช้า ${lateN})` : '') + (onl.length ? ` · ไม่ได้ไป ส่งงานออนไลน์ <b>${onSent}</b> จาก ${onl.length} คน` + (onLateN ? ` (ส่งช้า ${onLateN})` : '') : '')
+    $('logHint').innerHTML = `ไปแล้ว ส่งบันทึก <b>${sent}</b> จาก ${shown.length} คน` + (lateN ? ` (ส่งช้า ${lateN})` : '') + (onl.length ? ` · ไม่ได้ไป ส่งงานออนไลน์ <b>${onSent}</b> จาก ${onl.length} คน` + (onLateN ? ` (ส่งช้า ${onLateN})` : '') : '') + (exl.length ? ` · ไม่นับ ${exl.length} คน` : '')
       + '<br>กำหนดส่ง 7 วันหลังวันเดินทาง · เลยกำหนดยังส่งได้ แต่บันทึกว่า ⏰ ส่งช้า (ยึดเวลาส่งครั้งแรก)';
     $('logList').innerHTML = (shown.length ? '<div class="hint" style="margin-top:8px;font-weight:700">🚌 ไปทัศนศึกษา (บันทึกพร้อมรูป)</div>' : '') + shown.map(s => `<div class="stu"><span class="no">${s.no}</span><span>${esc(s.name)}</span>
       <span class="lg ${s.logAt ? (s.logLate ? 'o' : 'y') : 'n'}">${s.logAt ? (s.logLate ? '⏰ ส่งช้า ' : '✓ ส่งแล้ว ') + esc(s.logAt) : 'ยังไม่ส่ง'}</span></div>`).join('')
       + (onl.length ? '<div class="hint" style="margin-top:12px;font-weight:700">🌐 ไม่ได้ไป · งานศึกษาค้นคว้าออนไลน์</div>' + onl.map(s => `<div class="stu"><span class="no">${s.no}</span><span>${esc(s.name)} <span class="lg o">${esc(s.on)}</span></span>
-      <span class="lg ${s.onAt ? (s.onLate ? 'o' : 'y') : 'n'}">${s.onAt ? (s.onLate ? '⏰ ส่งช้า ' : '✓ ส่งแล้ว ') + esc(s.onAt) : 'ยังไม่ส่ง'}</span></div>`).join('') : '')
+      <span class="lg ${s.onAt ? (s.onLate ? 'o' : 'y') : 'n'}">${s.onAt ? (s.onLate ? '⏰ ส่งช้า ' : '✓ ส่งแล้ว ') + esc(s.onAt) : 'ยังไม่ส่ง'}</span>`
+        + (exOk && !s.onAt ? `<button class="exb" data-ex="${esc(s.id)}">ไม่ต้องติดตาม</button>` : '') + '</div>').join('') : '')
+      + (exl.length ? '<div class="hint" style="margin-top:12px;font-weight:700">🚫 ไม่ต้องติดตาม (ไม่นับในยอด)</div>' + exl.map(s => `<div class="stu exs"><span class="no">${s.no}</span><span>${esc(s.name)} <span class="lg n">${esc(s.ex)}</span></span>`
+        + (exOk ? `<button class="exb" data-unex="${esc(s.id)}">ยกเลิก</button>` : '<span></span>') + '</div>').join('') : '')
       || '<div class="hint" style="padding:8px 0">ยังไม่มีรายชื่อผู้ไป (ยังไม่ได้บันทึกใบขออนุญาต)</div>';
   }
   const can = r.perm, locked = r.locked || !can.edit;
