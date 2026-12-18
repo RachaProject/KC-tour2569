@@ -212,6 +212,27 @@ textarea.cp{width:100%;min-height:220px;font:13px/1.4 monospace;padding:8px;bord
 .tile b{font-size:15px;line-height:1.35}
 .tile small{font-size:12.5px;color:#475569;line-height:1.4}
 .tile.hide{display:none}
+.zsbn{border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 8px 24px rgba(29,78,216,.18);margin-top:12px}
+.zsbt{padding:14px 16px 12px;color:#fff;background:linear-gradient(135deg,#1d4ed8,#0e7490 55%,#047857)}.zsbt h3{margin:0;font-size:17px}.zsbt p{margin:2px 0 6px;font-size:12px;opacity:.9}
+.zfs{margin-top:8px}.zfl{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}.zfl b{font-size:20px}
+.zftb{height:8px;background:rgba(255,255,255,.2);border-radius:9px;overflow:hidden;margin:3px 0 2px}.zftb i{display:block;height:100%;background:#fff;border-radius:9px}.zfs small{font-size:11.5px;opacity:.9}
+.zsbl{padding:4px 12px 10px;color:#0f172a}.zshd{display:grid;grid-template-columns:50px 1fr;gap:6px;font-size:11.5px;color:#64748b;padding:8px 0 4px;border-bottom:2px solid #e2e8f0}
+.zscl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;line-height:1.3}.zscl b{font-size:16px;display:block}.zscl em{display:block;font-style:normal;font-size:11px;color:#64748b}
+.zsgr{display:grid;grid-template-columns:50px 1fr;gap:4px 6px;padding:9px 0;border-bottom:1px solid #e2e8f0;align-items:center}
+.zsgn{grid-row:span 2;font-weight:700;font-size:16px;color:#1d4ed8}.zsgn small{display:block;font-size:11px;color:#64748b;font-weight:400}
+.zsab,.zsr{color:#dc2626!important}.zswt{color:#b45309!important}.zsno{color:#7c3aed!important}.zsna{font-size:11.5px;color:#94a3b8}
+.zsbx{display:flex;height:9px;border-radius:9px;overflow:hidden;background:#f1f5f9}.zsbx i{display:block;height:100%}
+.zslg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:#475569;padding-top:8px}.zslg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.zsnt{font-size:11px;color:#64748b;padding-top:6px;line-height:1.5}
+.zssum .zskr{display:flex;gap:6px;align-items:stretch;margin-top:10px}.zsar{display:flex;align-items:center;font-size:26px;color:#94a3b8}
+.zsk{flex:1;min-width:0;border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--c) 10%,#fff);border-top:4px solid var(--c)}
+.zskn{font-size:12px;color:var(--c);font-weight:700}.zskl{font-size:14px;font-weight:600}.zskv{font-size:28px;font-weight:700;color:var(--c);line-height:1.15}.zsks{font-size:12px;color:#475569;line-height:1.45}
+.zstw{overflow-x:auto;margin-top:12px}.zstb{width:100%;border-collapse:collapse;font-size:13.5px;min-width:680px}
+.zstb th{font-size:12px;color:#475569;font-weight:600;text-align:center!important;padding:6px 4px;border-bottom:2px solid #e2e8f0;line-height:1.35}.zstb th small{font-weight:400;color:#64748b}
+.zstb td{text-align:center!important;padding:8px 3px;border-bottom:1px solid #eef2f7;white-space:nowrap}.zstb td small{color:#64748b;font-size:11.5px}.zstb td.zsg{font-weight:700;color:#1d4ed8;text-align:left!important}
+.zstb td.zsbar{width:110px;min-width:90px}.zstb tr.zstt td{border-top:2px solid #cbd5e1;font-weight:700;background:#f8fafc}
+.zstb .zc1{background:#eff6ff}.zstb .zc2{background:#faf5ff}.zstb .zc3{background:#f0fdf4}
+@media (max-width:700px){.zssum .zskr{flex-wrap:wrap}.zssum .zsar{display:none}.zssum .zsk{flex:1 1 45%}}
 </style>
 <link rel="stylesheet" href="theme.css">
 <script src="theme.js"></script>
@@ -250,7 +271,7 @@ textarea.cp{width:100%;min-height:220px;font:13px/1.4 monospace;padding:8px;bord
         <div class="swr"><span>⑤ งานศึกษาค้นคว้าออนไลน์</span><button class="btn sec" data-sw="online"></button></div>
         <div class="hint">เลือกคันรถปิดเองตามกำหนด · ③ ④ ทำได้ตั้งแต่วันเดินทางของห้อง</div>
 </div>
-      <div id="toolBox" class="hide"><div class="toolH">🧰 เครื่องมือหัวหน้ากิจกรรม</div>
+      <div id="toolBox" class="hide"><div id="sumBn"></div><div class="toolH">🧰 เครื่องมือหัวหน้ากิจกรรม</div>
       <div class="tools">
         <button class="tile hide" id="dashBtn"><span class="ti" style="background:#dbeafe">📈</span><b>แดชบอร์ดภาพรวม</b><small>ทุกขั้นตอนในหน้าเดียว</small></button>
         <button class="tile hide" id="presBtn"><span class="ti" style="background:#ede9fe">🎤</span><b>นำเสนอโครงการ</b><small>สไลด์ให้ผู้ประเมิน</small></button>
@@ -537,7 +558,7 @@ function renderHome() {
   const h = HOME, me = h.me;
   $('hName').textContent = me.name;
   $('hRole').textContent = me.roleText || '';
-  $('rsBox').classList.toggle('hide', !me.admin); $('swBox').classList.toggle('hide', !me.admin); $('dashBtn').classList.toggle('hide', !me.viewAll); document.querySelectorAll('.admT').forEach(b => b.classList.toggle('hide', !me.admin)); $('toolBox').classList.toggle('hide', !(me.admin || me.viewAll)); $('presBtn').classList.toggle('hide', !me.viewAll); if (me.admin) swShow(h.sw || {});
+  $('rsBox').classList.toggle('hide', !me.admin); $('swBox').classList.toggle('hide', !me.admin); $('dashBtn').classList.toggle('hide', !me.viewAll); document.querySelectorAll('.admT').forEach(b => b.classList.toggle('hide', !me.admin)); $('toolBox').classList.toggle('hide', !(me.admin || me.viewAll)); if (me.admin || me.viewAll) loadSumBn(); $('presBtn').classList.toggle('hide', !me.viewAll); if (me.admin) swShow(h.sw || {});
   show('vHome');
   renderSvHome();
   tabsShow('mode', h.sw); MODE = fitMode(MODE, h.sw);
@@ -1293,7 +1314,7 @@ function drawDash() {
   const lv = t => t && t.lv && t.lv !== '-' ? `<span class="pill">${esc(t.lv)}</span>` : 'ยังไม่มีผู้ตอบ';
   const bar = (rows, lab) => rows.map((r, i) => { const m = r.mean === '-' ? 0 : Number(r.mean);
     return `<div class="br" title="${esc(lab(r, i))} · x̄ ${r.mean} · S.D. ${r.sd}"><div>${esc(lab(r, i))}</div><div class="bt">${m ? `<div class="bf" style="width:${(m - 1) / 4 * 100}%"></div>` : ''}</div><div class="bv">${r.mean}</div></div>`; }).join('');
-  $('dashBody').innerHTML = `<div class="kg">
+  $('dashBody').innerHTML = sumTable(d) + `<div class="kg">
       ${tile('ยืนยันผู้ไปแล้ว', conf, '/ ' + d.totalRooms + ' ห้อง', 'ยอดไป ' + go + ' คน', P(conf, d.totalRooms))}
       ${tile('ใบขออนุญาตได้คืน', P(ok + no, n), '%', 'อนุญาต ' + ok + ' · ไม่อนุญาต ' + no, P(ok + no, n))}
       ${tile('เดินทางแล้ว', started.length, '/ ' + d.days.length + ' วัน', 'เช็กชื่อ ' + ck + '/' + uS + ' · รูปรวม ' + ph + '/' + uS, P(started.length, d.days.length))}
@@ -1334,6 +1355,82 @@ function drawDash() {
 $('dashBody').addEventListener('click', e => { if (e.target.id === 'dashSat') { clearInterval(dashTimer); openSat(); } });
 $('dashRe').onclick = () => loadDash(false);
 $('dashBack').onclick = () => { clearInterval(dashTimer); if (HOME) { renderHome(); show('vHome'); } else loadHome(); };
+
+/* ---------- สรุปยอดทัศนศึกษา (ทั้งหมด → ยืนยันไป → ผู้ปกครองอนุญาต → ไปจริง) ---------- */
+function sumRows(d) {
+  const A = {}; (d.att || []).forEach(a => A[a.g] = a);
+  return (d.pre || []).map(r => { const a = A[r.g] || null;
+    return { g: r.g, n: r.n, go: r.go, nogo: Math.max(r.n - r.go, 0), ok: r.ok, no: r.no, blank: r.blank, a: a,
+      mo: a ? a.mo : 0, ab: a ? a.ab : 0, la: a ? a.la : 0, plan: a ? a.plan : 0, checked: a ? a.checked : 0, units: a ? a.units : 0, noCheck: a ? a.noCheck : 0 }; });
+}
+const sPct = (a, b) => b ? (a / b * 100).toFixed(1) + '%' : '-';
+const sNum = n => Number(n || 0).toLocaleString('en-US');
+function sumTot(R) { const t = { n: 0, go: 0, nogo: 0, ok: 0, no: 0, blank: 0, mo: 0, ab: 0, la: 0, plan: 0, checked: 0, units: 0, noCheck: 0 };
+  R.forEach(r => Object.keys(t).forEach(k => t[k] += r[k] || 0)); return t; }
+const SC_ = { w: '#16a34a', ab: '#ef4444', wait: '#86efac', nogo: '#cbd5e1' };
+function sumStack(r) {   // แถบ 100% = นักเรียนทั้งหมดของชั้น
+  if (!r.n) return '';
+  const wait = Math.max(r.go - r.plan, 0), parts = [['w', r.mo], ['ab', r.ab + r.la], ['wait', wait], ['nogo', r.nogo]];
+  return '<div class="zsbx">' + parts.filter(p => p[1] > 0).map(p => `<i style="width:${p[1] / r.n * 100}%;background:${SC_[p[0]]}"></i>`).join('') + '</div>';
+}
+const sumLegend = () => `<div class="zslg"><span><i style="background:${SC_.w}"></i>ไปจริง</span><span><i style="background:${SC_.ab}"></i>ขาด / ลา</span><span><i style="background:${SC_.wait}"></i>ยืนยันไป รอวันเดินทาง</span><span><i style="background:${SC_.nogo}"></i>ไม่ไป</span></div>`;
+function sumStamp(d) { return 'ข้อมูล ณ ' + (d.at || ''); }
+function wentCell(r, small) {
+  if (!r.checked) return `<span class="zsna">${r.units ? 'ยังไม่ถึงวันเดินทาง' : '-'}</span>`;
+  return `<b>${sNum(r.mo)}</b>${small ? '<em>' : ' <small>'}${sPct(r.mo, r.plan)}${small ? '</em>' : '</small>'}`
+    + `<em class="zsab">ขาด ${r.ab} · ลา ${r.la}</em>` + (r.checked < r.units ? `<em class="zswt">ไปแล้ว ${r.checked} จาก ${r.units} รอบ</em>` : '');
+}
+/* แนวตั้ง: หน้าแอดมิน */
+function loadSumBn() { call('getOverview', [TOKEN], d => { DASH = d; drawSumBn(d); }, true); }
+function drawSumBn(d) {
+  const box = $('sumBn'); if (!box || !d || !d.pre) return;
+  const R = sumRows(d), T = sumTot(R), noAtt = !d.att;
+  const st = (n, l, v, sub, w) => `<div class="zfs"><div class="zfl"><span>${n}. ${l}</span><b>${sNum(v)}</b></div><div class="zftb"><i style="width:${Math.min(100, w)}%"></i></div><small>${sub}</small></div>`;
+  box.innerHTML = `<div class="zsbn" id="sbnCard"><div class="zsbt"><h3>📊 สรุปยอดทัศนศึกษา ปีการศึกษา 2569</h3><p>${esc(d.school || '')} · ${esc(sumStamp(d))}</p>
+    ${st(1, 'นักเรียนทั้งหมด', T.n, R.length + ' ระดับชั้น', 100)}
+    ${st(2, 'ยืนยันไป', T.go, sPct(T.go, T.n) + ' ของทั้งหมด · ไม่ไป ' + T.nogo, T.n ? T.go / T.n * 100 : 0)}
+    ${st(3, 'ผู้ปกครองอนุญาต', T.ok, sPct(T.ok, T.n) + ' ของทั้งหมด · ไม่อนุญาต ' + T.no + ' · ยังไม่ได้รับ ' + T.blank, T.n ? T.ok / T.n * 100 : 0)}
+    ${noAtt ? '<div class="zfs"><small>4. ไปจริง: รอวางโค้ดอัปเดตระบบ (Docs.gs)</small></div>' : st(4, 'ไปจริง', T.mo, sPct(T.mo, T.plan) + ' ของผู้มีชื่อไป (เช็กชื่อแล้ว) · ขาด ' + T.ab + ' · ลา ' + T.la, T.plan ? T.mo / T.plan * 100 : 0)}</div>
+    <div class="zsbl"><div class="zshd"><div>ชั้น</div><div class="zscl"><div>ยืนยันไป<br><small>% ของทั้งหมด</small></div><div>ผู้ปกครองอนุญาต<br><small>% ของทั้งหมด</small></div><div>ไปจริง<br><small>% ของผู้มีชื่อไป</small></div></div></div>
+    ${R.map(r => `<div class="zsgr"><div class="zsgn">ม.${r.g}<small>${r.n} คน</small></div><div class="zscl">
+      <div><b>${sNum(r.go)}</b><em>${sPct(r.go, r.n)}</em></div>
+      <div><b>${sNum(r.ok)}</b><em>${sPct(r.ok, r.n)}</em>${r.blank ? `<em class="zswt">ยังไม่ได้รับ ${r.blank}</em>` : ''}${r.no ? `<em class="zsno">ไม่อนุญาต ${r.no}</em>` : ''}</div>
+      <div>${wentCell(r, true)}</div></div>${sumStack(r)}</div>`).join('')}
+    ${sumLegend()}<div class="zsnt">แถบสีแต่ละชั้น = นักเรียนทั้งหมดของชั้น (100%) · ไปจริง = นักเรียนที่ครูเช็กชื่อว่า "มา" ตอนขึ้นรถ</div></div></div>
+    <button class="btn w" id="sbnSave" style="margin-top:8px">📥 บันทึกเป็นรูป ส่ง LINE</button>`;
+  $('sbnSave').onclick = () => saveImg($('sbnCard'), 'สรุปยอดทัศนศึกษา_2569.png');
+}
+/* แนวนอน: หน้าแดชบอร์ด */
+function sumTable(d) {
+  if (!d || !d.pre) return '';
+  const R = sumRows(d), T = sumTot(R), noAtt = !d.att;
+  const k = (n, l, v, sub, c) => `<div class="zsk" style="--c:${c}"><div class="zskn">ขั้นที่ ${n}</div><div class="zskl">${l}</div><div class="zskv">${v}</div><div class="zsks">${sub}</div></div>`;
+  const tr = (r, tot) => `<tr${tot ? ' class="zstt"' : ''}><td class="zsg">${tot ? 'รวม' : 'ม.' + r.g}</td><td>${sNum(r.n)}</td>
+    <td><b>${sNum(r.go)}</b> <small>${sPct(r.go, r.n)}</small></td><td>${sNum(r.nogo)}</td>
+    <td><b>${sNum(r.ok)}</b> <small>${sPct(r.ok, r.n)}</small></td><td>${r.no}</td><td class="${r.blank ? 'zswt' : ''}">${r.blank}</td>
+    <td>${r.checked ? `<b>${sNum(r.mo)}</b> <small>${sPct(r.mo, r.plan)}</small>${r.checked < r.units ? `<div class="zswt" style="font-size:11px">ไปแล้ว ${r.checked} จาก ${r.units} รอบ</div>` : ''}` : `<span class="zsna">${noAtt ? 'รออัปเดต' : 'ยังไม่ถึงวัน'}</span>`}</td>
+    <td class="zsr">${r.checked ? r.ab : '-'}</td><td class="zsr">${r.checked ? r.la : '-'}</td><td class="zsbar">${tot ? '' : sumStack(r)}</td></tr>`;
+  return `<div class="card zssum"><h2 style="margin:0">📊 สรุปยอดทัศนศึกษา ปีการศึกษา 2569</h2><div class="hint">ไล่ตามขั้นตอน: นักเรียนทั้งหมด → ยืนยันไป → ผู้ปกครองอนุญาต → ไปจริง</div>
+    <div class="zskr">${k(1, 'นักเรียนทั้งหมด', sNum(T.n), R.length + ' ระดับชั้น', '#334155')}<div class="zsar">›</div>
+    ${k(2, 'ยืนยันไป', sNum(T.go), sPct(T.go, T.n) + ' ของทั้งหมด<br>ไม่ไป ' + T.nogo, '#2563eb')}<div class="zsar">›</div>
+    ${k(3, 'ผู้ปกครองอนุญาต', sNum(T.ok), sPct(T.ok, T.n) + ' ของทั้งหมด<br>ไม่อนุญาต ' + T.no + ' · ยังไม่ได้รับ ' + T.blank, '#7c3aed')}<div class="zsar">›</div>
+    ${k(4, 'ไปจริง', noAtt ? '-' : sNum(T.mo), noAtt ? 'รอวางโค้ดอัปเดตระบบ' : sPct(T.mo, T.plan) + ' ของผู้มีชื่อไป (เช็กชื่อแล้ว)<br>ขาด ' + T.ab + ' · ลา ' + T.la, '#16a34a')}</div>
+    <div class="zstw"><table class="zstb"><tr><th rowspan="2" style="text-align:left">ชั้น</th><th rowspan="2">นักเรียน<br>ทั้งหมด</th><th colspan="2" class="zc1">ขั้นที่ 2 ยืนยัน</th><th colspan="3" class="zc2">ขั้นที่ 3 ใบขออนุญาตผู้ปกครอง</th><th colspan="3" class="zc3">ขั้นที่ 4 วันเดินทาง</th><th rowspan="2">สัดส่วน<br>ทั้งชั้น</th></tr>
+    <tr><th class="zc1">ยืนยันไป<br><small>% ของทั้งหมด</small></th><th class="zc1">ไม่ไป</th><th class="zc2">อนุญาต<br><small>% ของทั้งหมด</small></th><th class="zc2">ไม่อนุญาต</th><th class="zc2">ยังไม่ได้รับ</th><th class="zc3">ไปจริง<br><small>% ของผู้มีชื่อไป</small></th><th class="zc3">ขาด</th><th class="zc3">ลา</th></tr>
+    ${R.map(r => tr(r)).join('')}${tr(T, true)}</table></div>
+    ${sumLegend()}<div class="hint">% ไปจริง คิดจากนักเรียนที่มีชื่อไปในรอบที่เช็กชื่อแล้ว (ห้องต่อวันเดินทาง) · ไปจริง = นักเรียนที่ครูเช็กชื่อว่า "มา"</div></div>`;
+}
+/* บันทึกส่วนของหน้าเป็นรูป (html2canvas จาก cdnjs โหลดเมื่อกดครั้งแรก) */
+function saveImg(el, name) {
+  const go = () => html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true }).then(cv => cv.toBlob(b => {
+    const f = new File([b], name, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], title: name }).catch(() => {});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  }, 'image/png'));
+  if (window.html2canvas) return go();
+  const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+  sc.onload = go; sc.onerror = () => ask('โหลดตัวบันทึกรูปไม่สำเร็จ ลองใหม่อีกครั้ง หรือแคปหน้าจอแทน'); document.head.appendChild(sc);
+}
 $('dashBtn').onclick = openDash;
 /* ---------- นำเสนอโครงการ (สไลด์ 16:9 ดึงข้อมูลสด) ---------- */
 let PV = null, PVI = 0, PVG = { day: 'all', page: 0 }, PVS = 0, PVED = null;
