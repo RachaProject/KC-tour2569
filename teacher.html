@@ -79,7 +79,11 @@ textarea.cp{width:100%;min-height:220px;font:13px/1.4 monospace;padding:8px;bord
 .unit{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
 .qs{margin:8px 0;padding:8px 0;border-bottom:1px solid #eef2ef}.qs .sc{display:flex;gap:6px;margin-top:6px}.qs .sc button{flex:1;min-height:40px;border:1.5px solid #c7d3cb;border-radius:9px;background:#fff;font:inherit;font-weight:700}.qs .sc button.on{background:var(--g);border-color:var(--g);color:#fff}
 .lg.o{background:#fff4e5;color:#b26a00;font-weight:700}
-.exb{grid-column:2/4;justify-self:end;font:inherit;font-size:13px;padding:4px 10px;border-radius:8px;border:1px solid #d9e2dc;background:#fff;color:#5d6f63;margin-top:-4px}.exs{opacity:.75}.exs .exb{grid-column:auto;margin:0}
+.exb{grid-column:2/4;justify-self:end;font:inherit;font-size:14px;font-weight:600;padding:6px 14px;border-radius:999px;border:1.5px solid #c0392b;background:#fff;color:#c0392b;margin-top:-2px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.08)}.exb:active{background:#fdecea}
+.exs{opacity:.8}.exs .exb{grid-column:auto;margin:0;border-color:#1e7b4f;color:#1e7b4f}
+.exsw{display:block;width:100%;margin-top:8px;padding:10px 12px;border-radius:10px;border:1.5px dashed #e0a800;background:#fffbea;color:#6b5200;font:inherit;font-size:14.5px;font-weight:600;text-align:left;cursor:pointer}.exsub{display:block;font-weight:400;font-size:13px;margin-top:2px;color:#8a6d00}
+.exsw.on{margin-top:8px;border:1.5px solid #1e7b4f;background:#fff;color:#1e7b4f;text-align:center}
+.exinfo{margin-top:8px;padding:10px 12px;border-radius:10px;background:#fff8e6;border:1px solid #f1dca6;font-size:14px;line-height:1.55;color:#6b5200}
 .exr label{display:block;padding:8px 10px;border:1px solid #d9e2dc;border-radius:10px;margin-top:6px}.exr input[type=radio]{margin-right:8px}
 .mode button.off{opacity:.6}
 .mode button.off::after{content:"\A(ปิดแล้ว)";white-space:pre;font-size:11px;font-weight:400}
@@ -649,7 +653,7 @@ function goNext(done) {
   if (m === 'g') { const c = $('splitCard'); if (c && !c.classList.contains('hide')) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   ask('✅ ' + done + '<br><br>ขั้นต่อไป: <b>' + STEP_NAME[m] + '</b>', null);
 }
-function openRoom(room, pre) { const go = r => { ROOM = r; EDIT = {}; SPLIT = {}; GEDIT = {}; GOPEN = false; CHK = {}; SV = {}; if (MODE === 'g') MODE = nextMode(r); renderRoom(); show('vRoom'); }; if (pre && pre.room === room) go(pre); else call('getRoom', [TOKEN, room], go); }
+function openRoom(room, pre) { const go = r => { if (!ROOM || ROOM.room !== r.room) EXMODE = false; ROOM = r; EDIT = {}; SPLIT = {}; GEDIT = {}; GOPEN = false; CHK = {}; SV = {}; if (MODE === 'g') MODE = nextMode(r); renderRoom(); show('vRoom'); }; if (pre && pre.room === room) go(pre); else call('getRoom', [TOKEN, room], go); }
 /* ---------- ขั้นที่ 1 รายชื่อผู้ไป ---------- */
 function gcur(s) { return Object.prototype.hasOwnProperty.call(GEDIT, s.id) ? GEDIT[s.id] : s.go; }
 function renderGo() {
@@ -725,7 +729,9 @@ $('spList').onclick = e => {
   renderSplit();
 };
 $('spUndo').onclick = () => { SPLIT = {}; renderSplit(); };
+let EXMODE = false;
 $('logList').addEventListener('click', e => {
+  if (e.target.closest('#exSw')) { EXMODE = !EXMODE; renderRoom(); return; }
   const b = e.target.closest('[data-ex],[data-unex]'); if (!b || !ROOM) return;
   if (b.dataset.unex) { const s = ROOM.students.find(x => x.id === b.dataset.unex);
     return ask('ยกเลิก "ไม่ต้องติดตาม" ของ <b>' + esc(s ? s.name : '') + '</b><br>กลับมานับในยอดงานออนไลน์ตามปกติ', () => call('setExempt', [TOKEN, ROOM.room, b.dataset.unex, ''], r => { ROOM = r; renderRoom(); })); }
@@ -766,18 +772,21 @@ function renderRoom() {
   $('chkCard').classList.toggle('hide', MODE !== 'k'); $('repCard').classList.toggle('hide', MODE !== 'r');
   if (MODE === 'k') renderCheck(); if (MODE === 'r') renderReport();
   if (isLog) {
-    const shown = (i.gconf ? st : st.filter(s => cur(s) === 'อนุญาต' || s.logAt)).filter(s => !s.on), onl = r.students.filter(s => s.on && !s.ex), exl = r.students.filter(s => s.on && s.ex), exOk = r.perm && r.perm.edit;
+    const shown = (i.gconf ? st : st.filter(s => cur(s) === 'อนุญาต' || s.logAt)).filter(s => !s.on), onl = r.students.filter(s => s.on && !s.ex), exl = r.students.filter(s => s.on && s.ex), exOk = r.perm && r.perm.edit, exOn = exOk && EXMODE;
     const sent = shown.filter(s => s.logAt).length, onSent = onl.filter(s => s.onAt).length;
     const lateN = shown.filter(s => s.logAt && s.logLate).length, onLateN = onl.filter(s => s.onAt && s.onLate).length;
     $('logHint').innerHTML = `ไปแล้ว ส่งบันทึก <b>${sent}</b> จาก ${shown.length} คน` + (lateN ? ` (ส่งช้า ${lateN})` : '') + (onl.length ? ` · ไม่ได้ไป ส่งงานออนไลน์ <b>${onSent}</b> จาก ${onl.length} คน` + (onLateN ? ` (ส่งช้า ${onLateN})` : '') : '') + (exl.length ? ` · ไม่นับ ${exl.length} คน` : '')
       + '<br>กำหนดส่ง 7 วันหลังวันเดินทาง · เลยกำหนดยังส่งได้ แต่บันทึกว่า ⏰ ส่งช้า (ยึดเวลาส่งครั้งแรก)';
     $('logList').innerHTML = (shown.length ? '<div class="hint" style="margin-top:8px;font-weight:700">🚌 ไปทัศนศึกษา (บันทึกพร้อมรูป)</div>' : '') + shown.map(s => `<div class="stu"><span class="no">${s.no}</span><span>${esc(s.name)}</span>
       <span class="lg ${s.logAt ? (s.logLate ? 'o' : 'y') : 'n'}">${s.logAt ? (s.logLate ? '⏰ ส่งช้า ' : '✓ ส่งแล้ว ') + esc(s.logAt) : 'ยังไม่ส่ง'}</span></div>`).join('')
-      + (onl.length ? '<div class="hint" style="margin-top:12px;font-weight:700">🌐 ไม่ได้ไป · งานศึกษาค้นคว้าออนไลน์</div>' + onl.map(s => `<div class="stu"><span class="no">${s.no}</span><span>${esc(s.name)} <span class="lg o">${esc(s.on)}</span></span>
+      + ((onl.length || exl.length) ? '<div class="hint" style="margin-top:12px;font-weight:700">🌐 ไม่ได้ไป · งานศึกษาค้นคว้าออนไลน์</div>'
+      + '<div class="hint">นักเรียนที่ไม่ได้ไปทัศนศึกษา (ไม่ไป · ไม่อนุญาต · ขาด/ลาวันเดินทาง) ส่งงานศึกษาค้นคว้าออนไลน์แทน ภายใน 7 วันหลังวันเดินทาง</div>'
+      + (exOk ? (exOn ? '<div class="exinfo">✋ <b>โหมดแจ้งนักเรียนขาดเรียนนาน / ไม่มีตัวตน</b><ol style="margin:6px 0 0;padding-left:20px"><li>กดปุ่ม <b>"แจ้งว่าขาดเรียนนาน"</b> ใต้ชื่อนักเรียนคนนั้น</li><li>เลือกเหตุผล แล้วกดยืนยัน</li></ol><div style="margin-top:6px">ผลที่ได้: คนนั้นย้ายไปกลุ่ม "แจ้งแล้ว" ท้ายรายการ <b>ไม่ถูกนับในยอดค้างส่ง</b> และไม่ขึ้นในข้อความติดตามทาง LINE · ถ้านักเรียนกลับมาเรียน กด "↩ ยกเลิก" ได้ · ใช้เฉพาะงานออนไลน์ ไม่กระทบใบขออนุญาตหรือเช็กชื่อ</div><button class="exsw on" id="exSw">✓ เสร็จแล้ว ปิดโหมดแจ้ง</button></div>' : '<button class="exsw" id="exSw">🙋 มีนักเรียน<b>ขาดเรียนนาน · ไม่มีตัวตน · ออกกลางคัน · ย้ายโรงเรียน</b> อยู่ในกลุ่มนี้ไหม? <u>แตะที่นี่เพื่อแจ้ง</u><span class="exsub">แจ้งแล้วระบบจะไม่นับคนนั้นในยอดค้างส่ง ครูไม่ต้องตามงาน</span></button>') : '')
++ onl.map(s => `<div class="stu"><span class="no">${s.no}</span><span>${esc(s.name)} <span class="lg o">${esc(s.on)}</span></span>
       <span class="lg ${s.onAt ? (s.onLate ? 'o' : 'y') : 'n'}">${s.onAt ? (s.onLate ? '⏰ ส่งช้า ' : '✓ ส่งแล้ว ') + esc(s.onAt) : 'ยังไม่ส่ง'}</span>`
-        + (exOk && !s.onAt ? `<button class="exb" data-ex="${esc(s.id)}">ไม่ต้องติดตาม</button>` : '') + '</div>').join('') : '')
-      + (exl.length ? '<div class="hint" style="margin-top:12px;font-weight:700">🚫 ไม่ต้องติดตาม (ไม่นับในยอด)</div>' + exl.map(s => `<div class="stu exs"><span class="no">${s.no}</span><span>${esc(s.name)} <span class="lg n">${esc(s.ex)}</span></span>`
-        + (exOk ? `<button class="exb" data-unex="${esc(s.id)}">ยกเลิก</button>` : '<span></span>') + '</div>').join('') : '')
+        + (exOn && !s.onAt ? `<button class="exb" data-ex="${esc(s.id)}">แจ้งว่าขาดเรียนนาน</button>` : '') + '</div>').join('') : '')
+      + (exl.length ? '<div class="hint" style="margin-top:12px;font-weight:700">📋 แจ้งแล้ว: ขาดเรียนนาน / ไม่มีตัวตน (ไม่นับในยอด)</div>' + exl.map(s => `<div class="stu exs"><span class="no">${s.no}</span><span>${esc(s.name)} <span class="lg n">${esc(s.ex)}</span></span>`
+        + (exOn ? `<button class="exb" data-unex="${esc(s.id)}">↩ ยกเลิก</button>` : '<span></span>') + '</div>').join('') : '')
       || '<div class="hint" style="padding:8px 0">ยังไม่มีรายชื่อผู้ไป (ยังไม่ได้บันทึกใบขออนุญาต)</div>';
   }
   const can = r.perm, locked = r.locked || !can.edit;
