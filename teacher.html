@@ -287,7 +287,7 @@ textarea.cp{width:100%;min-height:220px;font:13px/1.4 monospace;padding:8px;bord
 </div>
       <div id="toolBox" class="hide"><div class="toolH">🧰 เครื่องมือหัวหน้ากิจกรรม</div>
       <div class="tools">
-        <button class="tile hide" id="totBtn"><span class="ti" style="background:#dcfce7">🧮</span><b>สรุปยอดนักเรียน</b><small>ยืนยัน · อนุญาต · ไปจริง</small></button>
+        <button class="tile hide" id="totBtn"><span class="ti" style="background:#dcfce7">🧮</span><b>สรุปยอดนักเรียน</b><small>ประสงค์ไป · อนุญาต · ไปจริง</small></button>
         <button class="tile hide" id="dashBtn"><span class="ti" style="background:#dbeafe">📈</span><b>แดชบอร์ดภาพรวม</b><small>ทุกขั้นตอนในหน้าเดียว</small></button>
         <button class="tile hide" id="presBtn"><span class="ti" style="background:#ede9fe">🎤</span><b>นำเสนอโครงการ</b><small>สไลด์ให้ผู้ประเมิน</small></button>
         <button class="tile admT" id="schBtn"><span class="ti" style="background:#dcfce7">🗓</span><b>จัดการกำหนดการ</b><small>วัน · รถ · สถานที่ · ครู</small></button>
@@ -645,7 +645,7 @@ function renderHome() {
         return `<div class="room" data-room="${esc(e.room)}"><div class="nm">ม.${esc(e.room)}<small>${e.split ? 'แยกคันไปหลายวัน' : ''}${e.mine ? '<span class="mine">ห้องของฉัน</span>' : ''}</small></div>
         <div>${line('🚌', 'ไป', e.sent, e.n, e.late, go)}${e.onl ? line('💻', 'ออนไลน์', e.onSent, e.onl, 0, go) : ''}${e.split ? '<div class="hint" style="font-size:12px">นับเฉพาะคนที่ไปวันนี้</div>' : ''}</div>
         <span class="lg ${!go ? 'n' : full ? 'y' : 'n'}">${!go ? 'รอวันไป' : full ? '✅ ครบ' : 'ยังไม่ครบ'}</span></div>`; };
-      const sorted = a => a.slice().sort((x, y) => (x.day <= tk ? (x.sent === x.n && x.onSent === x.onl ? 1 : 0) - (y.sent === y.n && y.onSent === y.onl ? 1 : 0) : 0) || (x.n ? x.sent / x.n : 1) - (y.n ? y.sent / y.n : 1) || roomSort_c(x.room, y.room));
+      const sorted = a => a.slice().sort((x, y) => roomSort_c(x.room, y.room));   // เรียงตามห้อง
       if (allGone) {   // รวมห้องที่แยกคันไปหลายวันเป็นการ์ดเดียว แล้วจัดกลุ่มตามชั้น
         const M = {}; lst.forEach(e => { const m = M[e.room] || (M[e.room] = { room: e.room, day: e.day, mine: e.mine, n: 0, sent: 0, late: 0, onl: 0, onSent: 0 });
           ['n', 'sent', 'late', 'onl', 'onSent'].forEach(k => m[k] += e[k] || 0); });
