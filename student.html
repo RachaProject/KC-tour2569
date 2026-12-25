@@ -154,10 +154,11 @@ function check() {
   if (!/^\d{3,10}$/.test(id)) { who.className = 'who bad'; who.textContent = 'กรุณากรอกรหัสนักเรียนเป็นตัวเลข'; return; }
   who.className = 'who'; who.textContent = 'กำลังตรวจสอบ...';
   google.script.run.withSuccessHandler(st => {
-    ST = st; photos = st.sites.map(() => null);
+    ST = st; if (st.mode === 'fix') return fixStart(st);   // ช่วงแก้ มผ
+    photos = st.sites.map(() => null);
     if (st.mode === 'online') return onlineStart(st);
     $('satCard').classList.remove('hide'); $('sendBtn').textContent = 'ส่งบันทึก';
-    const msg = st.status === 'open' ? (st.fix ? '' : `<div class="status open">กำหนดส่ง ${esc(st.deadlineTh)}</div>`) + (st.late ? `<div class="status closed">⏰ ${st.sent ? 'สถานะ: ส่งช้า (ส่งครั้งแรกหลังกำหนด) · แก้ไขได้ สถานะไม่เปลี่ยน' : 'เลยกำหนดส่งแล้ว ยังส่งได้ แต่ระบบบันทึกว่า "ส่งช้า"'}</div>` : '') + (st.warn ? `<div class="status ${st.fix ? 'open' : 'closed'}">${st.fix ? '🔓' : '⚠️'} ${msgH(st.warn)}</div>` : '')
+    const msg = st.status === 'open' ? `<div class="status open">กำหนดส่ง ${esc(st.deadlineTh)}</div>` + (st.late ? `<div class="status closed">⏰ ${st.sent ? 'สถานะ: ส่งช้า (ส่งครั้งแรกหลังกำหนด) · แก้ไขได้ สถานะไม่เปลี่ยน' : 'เลยกำหนดส่งแล้ว ยังส่งได้ แต่ระบบบันทึกว่า "ส่งช้า"'}</div>` : '') + (st.warn ? `<div class="status closed">⚠️ ${msgH(st.warn)}</div>` : '')
       : st.status === 'notyet' ? `<div class="status notyet">ยังไม่เปิดให้ส่ง เริ่มส่งได้ตั้งแต่วันที่ ${esc(st.dateTh)} (วันเดินทาง)</div>`
       : `<div class="status ${st.sent ? 'open' : 'closed'}">${msgH(st.closed || 'ขณะนี้ปิดรับบันทึก')}</div>`;
     who.innerHTML = `<b>${esc(st.name)}</b><br>ม.${esc(st.room)} เลขที่ ${esc(st.no)} · เดินทาง ${esc(st.dateTh)}<div class="hint">ถ้าไม่ใช่ชื่อของเรา ตรวจรหัสอีกครั้ง</div>` + msg;
@@ -222,9 +223,9 @@ function onlineStart(st) {
   who.innerHTML = `<b>${esc(st.name)}</b><br>ม.${esc(st.room)} เลขที่ ${esc(st.no)}<div class="hint">ถ้าไม่ใช่ชื่อของเรา ตรวจรหัสอีกครั้ง</div>`
     + (shut ? `<div class="status ${st.sent ? 'open' : 'closed'}">${msgH(st.closed)}</div>`
       : `<div class="status ${st.open ? 'open' : 'closed'}">🌐 ${esc(CAT_TXT[st.online] || st.online)} · ทำงานศึกษาค้นคว้าออนไลน์แทนการไปทัศนศึกษา`
-        + (st.open ? (st.due && !st.fix ? `<br>กำหนดส่ง ${esc(st.due)}` : '') : '<br>ขณะนี้ยังไม่เปิดรับงาน ติดตามประกาศจากครูที่ปรึกษา') + '</div>')
+        + (st.open ? (st.due ? `<br>กำหนดส่ง ${esc(st.due)}` : '') : '<br>ขณะนี้ยังไม่เปิดรับงาน ติดตามประกาศจากครูที่ปรึกษา') + '</div>')
     + (st.open && st.late ? `<div class="status closed">⏰ ${st.sent ? 'สถานะ: ส่งช้า (ส่งครั้งแรกหลังกำหนด) · แก้ไขได้ สถานะไม่เปลี่ยน' : 'เลยกำหนดส่งแล้ว ยังส่งได้ แต่ระบบบันทึกว่า "ส่งช้า"'}</div>` : '')
-    + (st.open ? (st.warn ? `<div class="status ${st.fix ? 'open' : 'closed'}">${st.fix ? '🔓' : '⚠️'} ${msgH(st.warn)}</div>` : '') : '');
+    + (st.open ? (st.warn ? `<div class="status closed">⚠️ ${msgH(st.warn)}</div>` : '') : '');
   if (!st.open) return;
   $('sites').innerHTML = `<div class="card"><h2>วิธีทำ</h2><p class="hint" style="font-size:15px">ศึกษาสถานที่แต่ละแห่งจากลิงก์ที่ให้ไว้ หรือค้นเพิ่มเองได้ แล้วตอบคำถามด้วยคำพูดของตัวเอง ข้อละ ${st.min}–${st.max} ตัวอักษร และบอกแหล่งข้อมูลที่ใช้ทุกครั้ง · ไม่ต้องแนบรูป</p></div>`
     + st.sites.map((x, i) => `<div class="card"><h2>สถานที่ที่ ${i + 1} · ${esc(x.name)}</h2>
@@ -238,6 +239,51 @@ function onlineStart(st) {
   $('satCard').classList.add('hide'); $('sendBtn').textContent = 'ส่งงานศึกษาค้นคว้า';
   $('rest').classList.remove('hide');
 }
+/* ---------- แก้ มผ แบบออนไลน์ (หลังครบกำหนด เมื่อเปิดให้แก้) ---------- */
+const FXK = id => 'kcfix_' + id;   // ร่างที่พิมพ์ค้างไว้ในเครื่องนี้
+function fixLinks(ls) { return ls && ls.length ? '<div class="hint">🔗 ลิงก์สำหรับศึกษา</div>' + ls.map(u => `<div><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//, '').slice(0, 60))}</a></div>`).join('') : '<div class="hint">ค้นข้อมูลจากอินเทอร์เน็ตด้วยชื่อสถานที่</div>'; }
+function fixBox(i, max) { return `<label>ได้เรียนรู้อะไรเกี่ยวกับสถานที่นี้</label><textarea id="l${i}" maxlength="${max}"></textarea><div class="cnt" id="cl${i}"></div>
+    <label>สนใจอะไรมากที่สุด เพราะอะไร</label><textarea id="m${i}" maxlength="${max}"></textarea><div class="cnt" id="cm${i}"></div>
+    <label>แหล่งข้อมูลที่ใช้ (ชื่อเว็บไซต์หรือลิงก์)</label><input type="text" id="s${i}" maxlength="500" placeholder="เช่น https://...">`; }
+function fixStart(st) {
+  const S = { 'รอตรวจ': ['open', '⏳ ส่งงานแก้แล้ว รอครูที่ปรึกษาตรวจ' + (st.open ? '<br>ระหว่างนี้ยังแก้ไขแล้วส่งใหม่ได้' : '')], 'ผ่าน': ['open', '✅ ผ่านแล้ว ไม่ต้องทำอะไรเพิ่ม'],
+    'ให้แก้ไข': ['closed', '✏️ ครูให้แก้ไข: ' + esc(st.msg) + (st.open ? '<br>แก้ด้านล่าง แล้วกดส่งอีกครั้ง' : '')] }[st.state] || ['closed', '⚠️ ติด มผ กิจกรรมเพื่อสังคมและสาธารณประโยชน์<br>🔓 เปิดให้แก้แล้ว ทำงานด้านล่างให้ครบ แล้วกดส่ง'];
+  $('who').innerHTML = `<b>${esc(st.name)}</b><br>ม.${esc(st.room)} เลขที่ ${esc(st.no)}<div class="hint">ถ้าไม่ใช่ชื่อของเรา ตรวจรหัสอีกครั้ง</div><div class="status ${S[0]}">${S[1]}</div>`
+    + (st.open && st.due ? `<div class="status open">ส่งได้ถึง ${msgH(st.due)}</div>` : '');
+  if (!st.open) return;
+  const n = st.sites.length;
+  $('sites').innerHTML = `<div class="card"><h2>วิธีแก้ มผ</h2><div style="font-size:15.5px;line-height:1.7">1. ศึกษาทุกสถานที่จากลิงก์ที่ให้ไว้<br>2. เลือกเพิ่มอีก 1 สถานที่<br>3. ตอบคำถามท้าย 1 ข้อ<br><b>ตอบด้วยคำพูดตัวเอง <br>ข้อละ ${st.min} ถึง ${st.max} ตัวอักษร</b><br>ไม่ต้องแนบรูป</div></div>`
+    + st.sites.map((x, i) => `<div class="card"><h2>สถานที่ที่ ${i + 1} · ${esc(x.name)}</h2>${fixLinks(x.links)}${fixBox(i, st.max)}</div>`).join('')
+    + `<div class="card"><h2>เลือกเพิ่มอีก 1 สถานที่</h2><select id="xSite" style="width:100%;min-height:48px;padding:10px 12px;border:1.5px solid #c7d3e8;border-radius:12px;font:inherit;font-size:16px;background:#fff;color:inherit"><option value="">แตะเพื่อเลือกสถานที่</option>${st.extras.map(x => `<option>${esc(x.name)}</option>`).join('')}</select><div id="xLinks" style="margin-top:8px"></div>${fixBox(n, st.max)}</div>
+    <div class="card"><h2>คำถามท้าย</h2><label>${esc(st.q)}</label><textarea id="l${n + 1}" maxlength="${st.max}"></textarea><div class="cnt" id="cl${n + 1}"></div></div>`;
+  CFG.min = st.min; CFG.max = st.max;
+  let d = null; try { d = JSON.parse(localStorage.getItem(FXK(st.id)) || 'null'); } catch (e) {}
+  const p = d || (st.prev && { sites: st.prev.sites, extra: Object.assign({ name: st.prev.extra }, st.prev.ex), ref: st.prev.ref });
+  if (p) { (p.sites || []).concat([p.extra || {}]).forEach((x, i) => { if (!$('l' + i)) return; $('l' + i).value = x.learn || ''; $('m' + i).value = x.impress || ''; $('s' + i).value = x.source || ''; }); $('l' + (n + 1)).value = p.ref || ''; $('xSite').value = (p.extra && p.extra.name) || ''; if ($('xSite').selectedIndex < 0) $('xSite').value = ''; }
+  $('loadMsg').textContent = d ? 'โหลดร่างที่พิมพ์ค้างไว้ในเครื่องนี้ให้แล้ว' : st.prev ? 'โหลดงานที่เคยส่งมาให้แล้ว แก้ไขแล้วกดส่งอีกครั้งได้' : '';
+  const xl = () => { const x = st.extras.find(e => e.name === $('xSite').value); $('xLinks').innerHTML = x ? fixLinks(x.links) : ''; }; $('xSite').onchange = xl; xl();
+  document.querySelectorAll('#sites textarea').forEach(count);
+  $('satCard').classList.add('hide'); $('sendBtn').textContent = 'ส่งงานแก้ มผ'; $('rest').classList.remove('hide');
+}
+function fixData() { const n = ST.sites.length, g = i => ({ learn: $('l' + i).value.trim(), impress: $('m' + i).value.trim(), source: $('s' + i).value.trim() });
+  return { id: ST.id, sites: ST.sites.map((x, i) => g(i)), extra: Object.assign({ name: $('xSite').value }, g(n)), ref: $('l' + (n + 1)).value.trim() }; }
+$('sites').addEventListener('input', () => { if (!ST || ST.mode !== 'fix') return; try { localStorage.setItem(FXK(ST.id), JSON.stringify(fixData())); } catch (e) {} });
+function fixSubmit() {
+  const err = (m, el) => { $('formErr').textContent = m; if (el) { el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true }); } return false; }, d = fixData(), n = ST.sites.length;
+  for (let i = 0; i <= n; i++) { const nm = i < n ? ST.sites[i].name : (d.extra.name || 'สถานที่ที่เลือกเพิ่ม');
+    if (i === n && !d.extra.name) return err('เลือกสถานที่เพิ่ม 1 แห่ง', $('xSite'));
+    for (const k of ['l', 'm']) if ($(k + i).value.trim().length < ST.min) return err('"' + nm + '" ตอบแต่ละข้ออย่างน้อย ' + ST.min + ' ตัวอักษร', $(k + i));
+    if ($('s' + i).value.trim().length < 5) return err('"' + nm + '" ใส่แหล่งข้อมูลที่ใช้', $('s' + i)); }
+  if (d.ref.length < ST.min) return err('คำถามท้าย ตอบอย่างน้อย ' + ST.min + ' ตัวอักษร', $('l' + (n + 1)));
+  $('overlay').style.display = 'flex'; $('ovText').textContent = 'กำลังส่ง กรุณารอสักครู่...';
+  google.script.run.withSuccessHandler(res => {
+    try { localStorage.removeItem(FXK(res.id || ST.id)); } catch (e) {}
+    $('overlay').style.display = 'none'; $('f').classList.add('hide'); $('done').classList.remove('hide');
+    $('doneTitle').textContent = 'ส่งงานแก้ มผ เรียบร้อย';
+    $('doneMsg').textContent = res.name + ' ม.' + res.room + ' เลขที่ ' + res.no + ' · รอครูที่ปรึกษาตรวจ · กรอกรหัสอีกครั้งเพื่อดูผล';
+    window.scrollTo(0, 0);
+  }).withFailureHandler(ex => { $('overlay').style.display = 'none'; err(ex.message); }).submitFix(d);
+}
 function onlineSubmit() {
   const err = m => { $('formErr').textContent = m; return false; }, sites = [];
   for (let i = 0; i < ST.sites.length; i++) {
@@ -250,12 +296,13 @@ function onlineSubmit() {
   google.script.run.withSuccessHandler(res => {
     $('overlay').style.display = 'none'; $('f').classList.add('hide'); $('done').classList.remove('hide');
     $('doneTitle').textContent = res.updated ? 'แก้ไขเรียบร้อย' : 'ส่งงานเรียบร้อย';
-    $('doneMsg').textContent = res.name + ' ม.' + res.room + ' เลขที่ ' + res.no + (res.fix ? ' · ✅ ส่งงานแก้ มผ แล้ว' : (res.due ? ' · กำหนดส่ง ' + res.due : '') + (res.late ? ' · ⏰ บันทึกว่าส่งช้า' : ' · ✅ ส่งตรงเวลา')) + ' · แก้ไขแล้วส่งใหม่ได้';
+    $('doneMsg').textContent = res.name + ' ม.' + res.room + ' เลขที่ ' + res.no + (res.due ? ' · กำหนดส่ง ' + res.due : '') + (res.late ? ' · ⏰ บันทึกว่าส่งช้า' : ' · ✅ ส่งตรงเวลา') + ' · แก้ไขแล้วส่งใหม่ได้';
     window.scrollTo(0, 0);
   }).withFailureHandler(ex => { $('overlay').style.display = 'none'; err(ex.message); }).submitOnline({ id: ST.id, sites: sites });
 }
 $('f').onsubmit = e => {
   e.preventDefault();
+  if (ST && ST.mode === 'fix') { $('formErr').textContent = ''; fixSubmit(); return; }
   if (ST && ST.mode === 'online') { $('formErr').textContent = ''; onlineSubmit(); return; }
   const err = m => { $('formErr').textContent = m; return false; };
   $('formErr').textContent = '';
@@ -274,7 +321,7 @@ $('f').onsubmit = e => {
   google.script.run.withSuccessHandler(res => {
     $('overlay').style.display = 'none'; $('f').classList.add('hide'); $('done').classList.remove('hide');
     $('doneTitle').textContent = res.updated ? 'แก้ไขเรียบร้อย' : 'ส่งเรียบร้อย';
-    $('doneMsg').textContent = res.name + ' ม.' + res.room + ' เลขที่ ' + res.no + (res.fix ? ' · ✅ ส่งงานแก้ มผ แล้ว' : (' · กำหนดส่ง ' + res.deadlineTh) + (res.late ? ' · ⏰ บันทึกว่าส่งช้า' : ' · ✅ ส่งตรงเวลา')) + ' · แก้ไขแล้วส่งใหม่ได้';
+    $('doneMsg').textContent = res.name + ' ม.' + res.room + ' เลขที่ ' + res.no + ' · กำหนดส่ง ' + res.deadlineTh + (res.late ? ' · ⏰ บันทึกว่าส่งช้า' : ' · ✅ ส่งตรงเวลา') + ' · แก้ไขแล้วส่งใหม่ได้';
     window.scrollTo(0, 0);
   }).withFailureHandler(ex => { $('overlay').style.display = 'none'; err(ex.message); })
     .submitLog({ id: ST.id, sites: sites, sat: sat, feedback: $('fb').value.trim() });
