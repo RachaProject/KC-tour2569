@@ -136,3 +136,7 @@ h1,h2,h3,b,.btn,button{text-wrap:balance}
 span.kcw{display:inline!important;white-space:nowrap!important;font-size:inherit!important;font-weight:inherit!important;color:inherit!important;background:none!important;border:0!important;margin:0!important;padding:0!important;box-shadow:none!important;width:auto!important}
 span.kcw::before,span.kcw::after{content:none!important;display:none!important}
 header .hm{margin-left:4px}
+/* กล่องสรุป: มือถือเรียง 2×2 ตัวเลขหลักพันไม่ล้นกล่อง */
+.tot b{white-space:nowrap}
+@media (max-width:600px){.tot{grid-template-columns:repeat(2,minmax(0,1fr))!important}.tot b{font-size:22px!important}.tot span{font-size:13px!important}}
+.lr .lc{min-width:56px;text-align:right}
