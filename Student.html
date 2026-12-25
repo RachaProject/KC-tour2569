@@ -157,9 +157,9 @@ function check() {
     ST = st; photos = st.sites.map(() => null);
     if (st.mode === 'online') return onlineStart(st);
     $('satCard').classList.remove('hide'); $('sendBtn').textContent = 'ส่งบันทึก';
-    const msg = st.status === 'open' ? `<div class="status open">กำหนดส่ง ${esc(st.deadlineTh)}</div>` + (st.late ? `<div class="status closed">⏰ ${st.sent ? 'สถานะ: ส่งช้า (ส่งครั้งแรกหลังกำหนด) · แก้ไขได้ สถานะไม่เปลี่ยน' : 'เลยกำหนดส่งแล้ว ยังส่งได้ แต่ระบบบันทึกว่า "ส่งช้า"'}</div>` : '') + (st.warn ? `<div class="status closed">⚠️ ${esc(st.warn)}</div>` : '')
+    const msg = st.status === 'open' ? (st.fix ? '' : `<div class="status open">กำหนดส่ง ${esc(st.deadlineTh)}</div>`) + (st.late ? `<div class="status closed">⏰ ${st.sent ? 'สถานะ: ส่งช้า (ส่งครั้งแรกหลังกำหนด) · แก้ไขได้ สถานะไม่เปลี่ยน' : 'เลยกำหนดส่งแล้ว ยังส่งได้ แต่ระบบบันทึกว่า "ส่งช้า"'}</div>` : '') + (st.warn ? `<div class="status ${st.fix ? 'open' : 'closed'}">${st.fix ? '🔓' : '⚠️'} ${msgH(st.warn)}</div>` : '')
       : st.status === 'notyet' ? `<div class="status notyet">ยังไม่เปิดให้ส่ง เริ่มส่งได้ตั้งแต่วันที่ ${esc(st.dateTh)} (วันเดินทาง)</div>`
-      : `<div class="status closed">ขณะนี้ปิดรับบันทึก</div>`;
+      : `<div class="status ${st.sent ? 'open' : 'closed'}">${msgH(st.closed || 'ขณะนี้ปิดรับบันทึก')}</div>`;
     who.innerHTML = `<b>${esc(st.name)}</b><br>ม.${esc(st.room)} เลขที่ ${esc(st.no)} · เดินทาง ${esc(st.dateTh)}<div class="hint">ถ้าไม่ใช่ชื่อของเรา ตรวจรหัสอีกครั้ง</div>` + msg;
     if (st.status !== 'open') return;
     buildSites(st.sites);
@@ -213,13 +213,18 @@ function fillPrev(p) {
   $('loadMsg').textContent = 'พบบันทึกที่เคยส่งไว้ โหลดมาให้แล้ว แก้ไขแล้วกดส่งอีกครั้งได้';
 }
 /* ---------- งานศึกษาค้นคว้าออนไลน์ (นักเรียนที่ไม่ได้ไป) ---------- */
+/* ข้อความจากระบบ: ขึ้นบรรทัดใหม่ตรงจุดคั่น และไม่ตัดวันที่กลางบรรทัด */
+function msgH(s) { return esc(s).replace(/ · /g, '<br>').replace(/(\d{1,2}) ([ก-๙]+) (\d{4})/g, '$1\u00A0$2\u00A0$3'); }
 const CAT_TXT = { 'ไม่ไป': 'ไม่ได้อยู่ในรายชื่อผู้ไป', 'ไม่อนุญาต': 'ผู้ปกครองไม่อนุญาต', 'ขาด': 'ขาดวันเดินทาง', 'ลา': 'ลาวันเดินทาง' };
 function onlineStart(st) {
   const who = $('who');
+  const shut = !st.open && st.closed;   // ปิดรับเมื่อครบกำหนด
   who.innerHTML = `<b>${esc(st.name)}</b><br>ม.${esc(st.room)} เลขที่ ${esc(st.no)}<div class="hint">ถ้าไม่ใช่ชื่อของเรา ตรวจรหัสอีกครั้ง</div>`
-    + `<div class="status ${st.open ? 'open' : 'closed'}">🌐 ${esc(CAT_TXT[st.online] || st.online)} · ทำงานศึกษาค้นคว้าออนไลน์แทนการไปทัศนศึกษา`
-    + (st.open ? (st.due ? `<br>กำหนดส่ง ${esc(st.due)}` : '') : '<br>ขณะนี้ยังไม่เปิดรับงาน ติดตามประกาศจากครูที่ปรึกษา') + '</div>'
-    + (st.open && st.late ? `<div class="status closed">⏰ ${st.sent ? 'สถานะ: ส่งช้า (ส่งครั้งแรกหลังกำหนด) · แก้ไขได้ สถานะไม่เปลี่ยน' : 'เลยกำหนดส่งแล้ว ยังส่งได้ แต่ระบบบันทึกว่า "ส่งช้า"'}</div>` : '') + (st.open ? (st.warn ? `<div class="status closed">⚠️ ${esc(st.warn)}</div>` : '') : '');
+    + (shut ? `<div class="status ${st.sent ? 'open' : 'closed'}">${msgH(st.closed)}</div>`
+      : `<div class="status ${st.open ? 'open' : 'closed'}">🌐 ${esc(CAT_TXT[st.online] || st.online)} · ทำงานศึกษาค้นคว้าออนไลน์แทนการไปทัศนศึกษา`
+        + (st.open ? (st.due && !st.fix ? `<br>กำหนดส่ง ${esc(st.due)}` : '') : '<br>ขณะนี้ยังไม่เปิดรับงาน ติดตามประกาศจากครูที่ปรึกษา') + '</div>')
+    + (st.open && st.late ? `<div class="status closed">⏰ ${st.sent ? 'สถานะ: ส่งช้า (ส่งครั้งแรกหลังกำหนด) · แก้ไขได้ สถานะไม่เปลี่ยน' : 'เลยกำหนดส่งแล้ว ยังส่งได้ แต่ระบบบันทึกว่า "ส่งช้า"'}</div>` : '')
+    + (st.open ? (st.warn ? `<div class="status ${st.fix ? 'open' : 'closed'}">${st.fix ? '🔓' : '⚠️'} ${msgH(st.warn)}</div>` : '') : '');
   if (!st.open) return;
   $('sites').innerHTML = `<div class="card"><h2>วิธีทำ</h2><p class="hint" style="font-size:15px">ศึกษาสถานที่แต่ละแห่งจากลิงก์ที่ให้ไว้ หรือค้นเพิ่มเองได้ แล้วตอบคำถามด้วยคำพูดของตัวเอง ข้อละ ${st.min}–${st.max} ตัวอักษร และบอกแหล่งข้อมูลที่ใช้ทุกครั้ง · ไม่ต้องแนบรูป</p></div>`
     + st.sites.map((x, i) => `<div class="card"><h2>สถานที่ที่ ${i + 1} · ${esc(x.name)}</h2>
@@ -245,7 +250,7 @@ function onlineSubmit() {
   google.script.run.withSuccessHandler(res => {
     $('overlay').style.display = 'none'; $('f').classList.add('hide'); $('done').classList.remove('hide');
     $('doneTitle').textContent = res.updated ? 'แก้ไขเรียบร้อย' : 'ส่งงานเรียบร้อย';
-    $('doneMsg').textContent = res.name + ' ม.' + res.room + ' เลขที่ ' + res.no + (res.due ? ' · กำหนดส่ง ' + res.due : '') + (res.late ? ' · ⏰ บันทึกว่าส่งช้า' : ' · ✅ ส่งตรงเวลา') + ' · แก้ไขแล้วส่งใหม่ได้';
+    $('doneMsg').textContent = res.name + ' ม.' + res.room + ' เลขที่ ' + res.no + (res.fix ? ' · ✅ ส่งงานแก้ มผ แล้ว' : (res.due ? ' · กำหนดส่ง ' + res.due : '') + (res.late ? ' · ⏰ บันทึกว่าส่งช้า' : ' · ✅ ส่งตรงเวลา')) + ' · แก้ไขแล้วส่งใหม่ได้';
     window.scrollTo(0, 0);
   }).withFailureHandler(ex => { $('overlay').style.display = 'none'; err(ex.message); }).submitOnline({ id: ST.id, sites: sites });
 }
@@ -269,7 +274,7 @@ $('f').onsubmit = e => {
   google.script.run.withSuccessHandler(res => {
     $('overlay').style.display = 'none'; $('f').classList.add('hide'); $('done').classList.remove('hide');
     $('doneTitle').textContent = res.updated ? 'แก้ไขเรียบร้อย' : 'ส่งเรียบร้อย';
-    $('doneMsg').textContent = res.name + ' ม.' + res.room + ' เลขที่ ' + res.no + ' · กำหนดส่ง ' + res.deadlineTh + (res.late ? ' · ⏰ บันทึกว่าส่งช้า' : ' · ✅ ส่งตรงเวลา') + ' · แก้ไขแล้วส่งใหม่ได้';
+    $('doneMsg').textContent = res.name + ' ม.' + res.room + ' เลขที่ ' + res.no + (res.fix ? ' · ✅ ส่งงานแก้ มผ แล้ว' : (' · กำหนดส่ง ' + res.deadlineTh) + (res.late ? ' · ⏰ บันทึกว่าส่งช้า' : ' · ✅ ส่งตรงเวลา')) + ' · แก้ไขแล้วส่งใหม่ได้';
     window.scrollTo(0, 0);
   }).withFailureHandler(ex => { $('overlay').style.display = 'none'; err(ex.message); })
     .submitLog({ id: ST.id, sites: sites, sat: sat, feedback: $('fb').value.trim() });

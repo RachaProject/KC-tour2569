@@ -397,10 +397,11 @@ textarea.cp{width:100%;min-height:220px;font:13px/1.4 monospace;padding:8px;bord
     <div class="card"><h2>🌐 สมุดงานศึกษาค้นคว้าออนไลน์</h2><div class="hint">งานของนักเรียนที่ไม่ได้ไป (ไม่ไป · ไม่อนุญาต · ขาด/ลา) · 1 ไฟล์ต่อชั้น</div>
       <div style="display:flex;gap:8px;margin-top:8px"><select id="docOnArg"></select><button class="btn" data-mk="online" style="white-space:nowrap">สร้าง</button></div>
       <div id="docOnList" style="margin-top:8px"></div></div>
-    <div class="card hide" id="docFail"><h2>📋 รายชื่อเสนอ มผ รายระดับ</h2><div class="hint">เฉพาะคนที่ยังไม่ส่งงาน แยกตามห้อง ระดับละ&nbsp;1&nbsp;ไฟล์<br>สำหรับนำส่งกิจการ</div>
+    <div class="card hide" id="docFail"><h2>📋 รายชื่อเสนอ มผ รายระดับ</h2><div class="hint">เฉพาะคนที่ยังไม่ส่งงาน แยกตามห้อง ระดับละ&nbsp;1&nbsp;ไฟล์<br>ครบกำหนด › ครูตรวจ › สร้างไฟล์ › ส่งกิจการ</div>
       <div id="docFailInfo" style="margin-top:8px"></div>
       <div style="display:flex;gap:8px;margin-top:8px"><select id="docFailArg"></select><button class="btn" data-mk="fail" style="white-space:nowrap">สร้าง</button></div>
-      <div id="docFailList" style="margin-top:8px"></div></div>
+      <div id="docFailList" style="margin-top:8px"></div>
+      <div id="docFix" class="hide" style="margin-top:14px;padding-top:12px;border-top:1px solid #e6eaf2"></div></div>
     <div class="card"><h2>🔄 อัปเดตสรุปในชีต</h2><div class="hint">สรุปรายชั้น · สรุปการส่งบันทึก · สรุปความพึงพอใจ · ข้อเสนอแนะ (ปกติอัปเดตเองเมื่อมีคนส่ง กดเมื่อตัวเลขดูไม่ตรง)</div>
       <button class="btn sec w" data-mk="refresh" style="margin-top:8px">อัปเดตสรุปทั้งหมด</button></div>
   </div>
@@ -859,7 +860,7 @@ function renderRoom() {
     const sent = shown.filter(s => s.logAt).length, onSent = onl.filter(s => s.onAt).length;
     const lateN = shown.filter(s => s.logAt && s.logLate).length, onLateN = onl.filter(s => s.onAt && s.onLate).length;
     $('logHint').innerHTML = `ไปแล้ว ส่งบันทึก <b>${sent}</b> จาก ${shown.length} คน` + (lateN ? ` (ส่งช้า ${lateN})` : '') + (onl.length ? ` · ไม่ได้ไป ส่งงานออนไลน์ <b>${onSent}</b> จาก ${onl.length} คน` + (onLateN ? ` (ส่งช้า ${onLateN})` : '') : '') + (exl.length ? ` · ไม่นับ ${exl.length} คน` : '')
-      + '<br>เลยกำหนดยังส่งได้ แต่บันทึกว่า ⏰ ส่งช้า (ยึดเวลาส่งครั้งแรก)';
+      + (lateN + onLateN ? '<br>⏰ ส่งช้า = ส่งหลังกำหนด (ช่วงแก้ มผ)' : '');
     $('logList').innerHTML = (shown.length ? '<div class="hint" style="margin-top:8px;font-weight:700">🚌 ไปทัศนศึกษา (บันทึกพร้อมรูป)</div>' : '') + shown.map(s => `<div class="stu"><span class="no">${s.no}</span><span>${esc(s.name)}</span>
       <span class="lg ${s.logAt ? (s.logLate ? 'o' : 'y') : 'n'}">${s.logAt ? (s.logLate ? '⏰ ส่งช้า ' : '✓ ส่งแล้ว ') + esc(s.logAt) : 'ยังไม่ส่ง'}</span></div>`).join('')
       + ((onl.length || exl.length) ? '<div class="hint" style="margin-top:12px;font-weight:700">🌐 ไม่ได้ไป · งานศึกษาค้นคว้าออนไลน์</div>'
@@ -1219,17 +1220,21 @@ function drawDocs() {
   $('docOnList').innerHTML = d.online.length ? d.online.map(docLink).join('') : '<div class="hint">ยังไม่มีสมุดงานออนไลน์</div>';
   const F = d.fail; $('docFail').classList.toggle('hide', !F);
   if (F) {
-    opt('docFailArg', [['ทั้งหมด', 'ทุกชั้น']].concat(gs.map(g => ['ม.' + g, 'ม.' + g + ' (ค้าง ' + F.by[g].miss + ' คน' + (F.by[g].why ? ' · มีเหตุ ' + F.by[g].why : '') + (F.by[g].late ? ' · ส่งช้า ' + F.by[g].late : '') + ')'])));
+    opt('docFailArg', [['ทั้งหมด', 'ทุกชั้น']].concat(gs.map(g => ['ม.' + g, 'ม.' + g + (F.draft ? ' (ยังไม่ส่ง ' : ' (ติด ') + F.by[g].miss + ' คน' + (F.by[g].why ? ' · มีเหตุ ' + F.by[g].why : '') + (F.by[g].late ? ' · แก้แล้ว ' + F.by[g].late : '') + ')'])));
     $('docFailInfo').innerHTML = (F.badDate ? `<div style="padding:10px;border-radius:10px;background:#fdecea;color:#8c1d12;font-size:15px">⚠️ อ่านวันที่ “${esc(F.badDate)}” ไม่ออก แก้ในชีตตั้งค่าเป็นแบบ 30 ธันวาคม 2569</div>` : '')
-      + (F.draft ? `<div style="padding:10px;border-radius:10px;background:#fff6dc;color:#5c4400;font-size:15px">⏳ ยังไม่ครบกำหนด (${esc(F.due)}) ไฟล์ที่สร้างตอนนี้เป็น<b>ฉบับร่าง</b> อย่าเพิ่งนำส่ง</div>` : `<div class="hint">ครบกำหนดแล้วเมื่อ ${esc(F.due)}</div>` + (F.rooms ? F.wait.length
+      + (F.draft ? `<div style="padding:10px;border-radius:10px;background:#fff6dc;color:#5c4400;font-size:15px">⏳ ยังไม่ครบกำหนด (${esc(F.due)}) ไฟล์ที่สร้างตอนนี้เป็น<b>ฉบับร่าง</b> อย่าเพิ่งนำส่ง</div>` : `<div class="hint">ครบกำหนดแล้วเมื่อ ${esc(F.due)}</div>` + (F.rooms && !F.fix ? F.wait.length
         ? `<div style="margin-top:6px;padding:10px;border-radius:10px;background:#fff6dc;color:#5c4400;font-size:15px">ครูตรวจแล้ว <b>${F.rooms - F.wait.length} จาก ${F.rooms} ห้อง</b><br>ยังไม่ได้ตรวจ: ${F.wait.map(x => 'ม.' + esc(x)).join(', ')}</div><button class="btn sec w" id="failCp" style="margin-top:8px">📋 คัดลอกข้อความทวงครู</button>`
         : '<div style="margin-top:6px;padding:10px;border-radius:10px;background:#e6f7ec;color:#14532d;font-size:15px">✅ ครูตรวจครบทุกห้องแล้ว สร้างไฟล์นำส่งได้</div>' : ''));
     $('docFailList').innerHTML = F.files.length ? F.files.map(docLink).join('') : '<div class="hint">ยังไม่มีไฟล์ที่สร้างไว้</div>';
+    const nl = gs.reduce((a, g) => a + F.by[g].late, 0); $('docFix').classList.toggle('hide', F.draft);
+    $('docFix').innerHTML = `<b>🔧 แก้ มผ</b><div class="hint">${F.fix ? 'เปิดอยู่ นักเรียนที่ติดส่งงานในหน้าเดิมได้ · แก้แล้ว ' + nl + ' คน' : 'ปิดอยู่ · กิจการเปิดให้แก้เมื่อไหร่ กดเปิดตามได้เลย'}</div>
+      <button class="btn ${F.fix ? 'sec' : ''} w" id="fixSw" style="margin-top:8px">${F.fix ? 'ปิดรับแก้ มผ' : 'เปิดให้แก้ มผ'}</button>`
+      + (nl ? '<button class="btn w" data-mk="fixed" style="margin-top:8px">สร้างรายชื่อที่แก้แล้ว</button><div class="hint">ใช้ชั้นที่เลือกไว้ด้านบน</div>' : '');
   }
 }
 $('vDocs').addEventListener('click', e => {
   const b = e.target.closest('[data-mk]'); if (!b) return;
-  const kind = b.dataset.mk, arg = { register: 'docRegArg', log: 'docLogArg', online: 'docOnArg', fail: 'docFailArg' }[kind], a = arg ? $(arg).value : '';
+  const kind = b.dataset.mk, arg = { register: 'docRegArg', log: 'docLogArg', online: 'docOnArg', fail: 'docFailArg', fixed: 'docFailArg' }[kind], a = arg ? $(arg).value : '';
   busyText('กำลังสร้างเอกสาร อาจใช้เวลา 1–5 นาที อย่าปิดหน้านี้...');
   call('makeDoc', [TOKEN, kind, a], d => { busyText('กำลังโหลด...'); DOCS = d; drawDocs(); const r = d.result || {};
     $('docRes').innerHTML = `<div class="card" style="border-color:#bfe0cc;background:#f4fbf6"><b>✅ ${esc(r.msg || 'เสร็จแล้ว')}</b>${(r.links || []).map(docLink).join('')}`
@@ -1326,7 +1331,9 @@ function regText() {
   return out.join('\n');
 }
 $('regCp').onclick = () => copyBox(regText());
-$('docFail').addEventListener('click', e => { if (e.target.closest('#failCp')) copyBox(DOCS.fail.text); });
+$('docFail').addEventListener('click', e => { if (e.target.closest('#failCp')) return copyBox(DOCS.fail.text);
+  if (!e.target.closest('#fixSw')) return; const on = !DOCS.fail.fix;
+  ask(on ? '<b>เปิดให้แก้ มผ ?</b><br>นักเรียนที่ติดจะส่งงานได้ทันที<br><span class="hint">ออกรายชื่อส่งกิจการให้เสร็จก่อนเปิด</span>' : '<b>ปิดรับแก้ มผ ?</b><br><span class="hint">งานที่ส่งแก้แล้วไม่หาย</span>', () => call('setSwitch', [TOKEN, 'fix', on], () => call('getDocsInfo', [TOKEN], d => { DOCS = d; drawDocs(); }))); });
 function copyBox(t) {
   ask('<textarea class="cp" id="cpT" readonly>' + esc(t) + '</textarea><button class="btn w" id="cpBtn" style="margin-top:8px">📋 คัดลอกข้อความ</button><div class="hint" id="cpMsg" style="margin-top:6px">กดปุ่มด้านบน แล้วนำไปวางใน LINE</div>', null);
   $('mYes').textContent = 'ปิด';
@@ -1527,7 +1534,7 @@ function pvSlides() {
         : '<div style="color:#8a9a90;font-size:22px;margin-top:40px">ยังไม่มีรูปรวมในวันที่เลือก</div>'}</div>` },
     { t: 'ผลการดำเนินงานหลังเดินทาง', sub: 'เฉพาะห้องที่เดินทางแล้ว', h: `<div class="body"><div class="pbig" style="margin:0 0 18px"><div><b>${P(ps, pg)}%</b><span>ส่งบันทึกแล้ว ${ps}/${pg} คน</span></div><div><b>${pl}</b><span>ส่งช้า (เลยกำหนด)</span></div><div><b>${P(pos, po)}%</b><span>งานออนไลน์ (ไม่ได้ไป) ${pos}/${po}</span></div><div><b>${o.post.reduce((a, r) => a + r.rooms, 0)}</b><span>ห้องที่เดินทางแล้ว</span></div></div>
       ${o.post.length ? `<table class="stt"><tr><th>ชั้น</th><th style="width:40%">🚌 ไปทัศนศึกษา</th><th class="n">ส่ง/ไป</th><th class="n">ส่งช้า</th><th class="n">💻 ศึกษาออนไลน์</th></tr>${o.post.map(r => `<tr><td><b>ม.${r.g}</b> <span style="color:#8a9a90;font-size:15px">${r.rooms} ห้อง</span></td><td><div class="bar2"><i style="width:${P(r.sent - r.late, r.goers)}%;background:#1e7b4f"></i><i style="width:${P(r.late, r.goers)}%;background:#d4a017"></i></div></td><td class="n">${r.sent}/${r.goers}</td><td class="n">${r.late}</td><td class="n">${r.onSent}/${r.onl}</td></tr>`).join('')}</table>` : ''}
-      <div style="font-size:15px;color:#5d6f63;margin-top:8px">กำหนดส่ง: ภายใน 7 วันหลังวันเดินทาง (เลยกำหนดยังส่งได้ แต่ขึ้นสถานะส่งช้า)</div></div>` },
+      <div style="font-size:15px;color:#5d6f63;margin-top:8px">กำหนดส่ง: ภายใน 7 วันหลังวันเดินทาง และขยายให้ทุกห้องถึง 30 ธันวาคม 2569</div></div>` },
     { t: 'ตัวอย่างสิ่งที่นักเรียนได้เรียนรู้', sub: 'จากบันทึกการเข้าร่วมกิจกรรม', extra: pgr(PVS, spages, 's'), h: `<div class="body">${sm.length ? `<div class="smp">${sm.slice(PVS * sper, PVS * sper + sper).map(x => `<div><div class="ph" data-zoom="1" data-cap="ม.${esc(x.room)} · ${esc(x.site)}" data-ph="stu|${esc(x.id)}|${x.slot}"></div>
         <div class="tx"><div class="tg">ม.${esc(x.room)} · 📍 ${esc(x.site)}</div><b>ได้เรียนรู้:</b> ${esc(x.learn)}${x.impress ? `<br><b>ประทับใจ:</b> ${esc(x.impress)}` : ''}</div></div>`).join('')}</div>` : '<div style="color:#8a9a90;font-size:22px;margin-top:40px">ยังไม่มีนักเรียนส่งบันทึก</div>'}</div>` },
     { t: 'ผลการประเมินความพึงพอใจ', sub: 'คะแนนเฉลี่ย 1–5', h: `<div class="body"><div class="two"><div><h3>🎒 นักเรียน <span style="font-weight:400;font-size:17px;color:#5d6f63">${o.sat.stu.n} คน · x̄ ${o.sat.stu.total.mean} (${esc(lv(o.sat.stu.total))})</span></h3>${o.sat.stu.n ? sbars(o.sat.stu.rows) : '<div style="color:#8a9a90">ยังไม่มีผู้ตอบ</div>'}</div>
