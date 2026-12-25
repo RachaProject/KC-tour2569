@@ -345,6 +345,7 @@ textarea.cp{width:100%;min-height:220px;font:13px/1.4 monospace;padding:8px;bord
     </div>
     <div class="card hide" id="chkCard"><div class="step">ขั้นที่ 3</div><b>เช็กชื่อขึ้นรถวันเดินทาง</b><div class="hint" id="chkHint"></div><div id="chkList"></div></div>
     <div class="card hide" id="repCard"><div class="step">ขั้นที่ 4</div><b>ส่งรูปรวมของห้อง + ทำแบบประเมิน (ครู)</b><div class="hint" id="repHint"></div><div id="repList"></div><div id="repSurvey"></div></div>
+    <div class="card hide" id="failCard"></div>
     <div class="card hide" id="logCard"><div class="step">ขั้นที่ 5</div><b>ติดตามนักเรียนส่งงาน</b><div class="hint" id="logHint"></div><div id="logList"></div></div>
     <div class="card" id="cCard">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
@@ -396,6 +397,10 @@ textarea.cp{width:100%;min-height:220px;font:13px/1.4 monospace;padding:8px;bord
     <div class="card"><h2>🌐 สมุดงานศึกษาค้นคว้าออนไลน์</h2><div class="hint">งานของนักเรียนที่ไม่ได้ไป (ไม่ไป · ไม่อนุญาต · ขาด/ลา) · 1 ไฟล์ต่อชั้น</div>
       <div style="display:flex;gap:8px;margin-top:8px"><select id="docOnArg"></select><button class="btn" data-mk="online" style="white-space:nowrap">สร้าง</button></div>
       <div id="docOnList" style="margin-top:8px"></div></div>
+    <div class="card hide" id="docFail"><h2>📋 รายชื่อเสนอ มผ รายระดับ</h2><div class="hint">เฉพาะคนที่ยังไม่ส่งงาน แยกตามห้อง ระดับละ&nbsp;1&nbsp;ไฟล์<br>สำหรับนำส่งกิจการ</div>
+      <div id="docFailInfo" style="margin-top:8px"></div>
+      <div style="display:flex;gap:8px;margin-top:8px"><select id="docFailArg"></select><button class="btn" data-mk="fail" style="white-space:nowrap">สร้าง</button></div>
+      <div id="docFailList" style="margin-top:8px"></div></div>
     <div class="card"><h2>🔄 อัปเดตสรุปในชีต</h2><div class="hint">สรุปรายชั้น · สรุปการส่งบันทึก · สรุปความพึงพอใจ · ข้อเสนอแนะ (ปกติอัปเดตเองเมื่อมีคนส่ง กดเมื่อตัวเลขดูไม่ตรง)</div>
       <button class="btn sec w" data-mk="refresh" style="margin-top:8px">อัปเดตสรุปทั้งหมด</button></div>
   </div>
@@ -813,6 +818,19 @@ $('logList').addEventListener('click', e => {
 });
 $('spSave').onclick = () => call('saveSplit', [TOKEN, ROOM.room, Object.keys(SPLIT).map(id => ({ id: id, bus: SPLIT[id] }))], r => { ROOM = r; SPLIT = {}; if (nextMode(r) !== 'g') goNext('เลือกคันรถครบทุกคนแล้ว'); else renderRoom(); });
 function cur(s) { return Object.prototype.hasOwnProperty.call(EDIT, s.id) ? EDIT[s.id] : s.res; }
+/* ---------- ครูที่ปรึกษายืนยันรายชื่อเสนอ มผ (ขึ้นหลังครบกำหนดส่ง) ---------- */
+const nbT = s => esc(s).replace(/ /g, '\u00A0');   // วันที่ไม่ตัดกลางบรรทัด
+function renderFail(on) {
+  const F = ROOM.fail, C = $('failCard'), can = ROOM.perm && ROOM.perm.edit; C.classList.toggle('hide', !on || !F); if (!on || !F) return;
+  C.innerHTML = `<b>📋 นักเรียนที่จะติด มผ ห้องนี้</b><div class="hint">ไม่ส่งงานภายใน ${nbT(F.due)}</div><div style="margin-top:6px;font-size:15px;line-height:1.6">ใครไม่ควรติด มผ ให้เลือกเหตุผลใต้ชื่อ<br>คนอื่นไม่ต้องแตะ แล้วกดปุ่มล่างสุด<br><b>ขอภายใน ${nbT(F.by)}</b></div>`
+    + (F.ok ? `<div style="margin-top:8px;padding:10px;border-radius:10px;background:#e6f7ec;color:#14532d;font-size:15px">✅ ตรวจแล้วโดย ${esc(F.ok.by)} (${nbT(F.ok.at)})${can ? '<br>ถ้าต้องแก้ เลือกใหม่แล้วกดยืนยันอีกครั้ง' : ''}</div>` : '<div style="margin-top:8px;padding:10px;border-radius:10px;background:#fff6dc;color:#5c4400;font-size:15px">⏳ ห้องนี้ยังไม่ได้ตรวจ</div>')
+    + F.list.map(x => `<div class="stu" style="grid-template-columns:30px minmax(0,1fr)"><span class="no">${esc(x.no)}</span><div><div>${esc(x.name)}</div><div class="hint">ค้าง${esc(x.work)}</div>
+      <select data-fw="${esc(x.id)}" style="margin-top:4px" ${can ? '' : 'disabled'}><option value="">ติด มผ (ไม่ส่งงาน)</option>${F.whys.map(w => `<option ${w === x.why ? 'selected' : ''}>${esc(w)}</option>`).join('')}</select></div></div>`).join('')
+    + (can ? '<button class="btn w" id="failOk" style="margin-top:12px">ยืนยันรายชื่อห้องนี้</button>' : '');
+}
+$('failCard').addEventListener('click', e => { if (!e.target.closest('#failOk')) return;
+  const rs = [...$('failCard').querySelectorAll('[data-fw]')].filter(s => s.value).map(s => ({ id: s.dataset.fw, why: s.value })), n = ROOM.fail.list.length;
+  ask(`<b>ยืนยันรายชื่อ ม.${esc(ROOM.room)}</b><br>ติด มผ ${n - rs.length} คน<br>ไม่ติด เพราะมีเหตุผล ${rs.length} คน`, () => call('saveFailRoom', [TOKEN, ROOM.room, rs], r => { ROOM = r; renderRoom(); ask('✅ ยืนยันแล้ว ขอบคุณครับ', null); })); });
 function renderRoom() {
   const r = ROOM, i = r.info; tabsShow('rMode', r.sw); MODE = fitMode(MODE, r.sw) || 'g'; const isGo = MODE === 'g';
   document.querySelectorAll('#rMode button').forEach(x => x.classList.toggle('on', x.dataset.m === MODE));
@@ -832,7 +850,7 @@ function renderRoom() {
     const u0 = us.filter(u => u.rep && u.rep.cby), mo = u0.reduce((a, u) => a + u.rep.mo, 0), n = us.reduce((a, u) => a + u.ids.length, 0); $('rBar').innerHTML = bar(mo, 0, n || 1); }
   else if (isGo) $('rCnt').innerHTML = i.gconf ? `ยืนยันรายชื่อแล้ว ไป <b>${i.gn}</b> คน · ยอดแจ้งไป ${rq} คน` + (i.gnote ? `<br><span class="warn">หมายเหตุ: ${esc(i.gnote)}</span>` : '') : `ยังไม่ยืนยันรายชื่อผู้ไป · ยอดแจ้งไปจากคิวรถ <b>${rq}</b> คน`;
   else if (i.gconf && !isLog) $('rCnt').innerHTML += '<br><span class="hint">แสดงเฉพาะนักเรียนที่ไป (จากขั้นที่ 1)</span>';
-  $('cCard').classList.toggle('hide', isLog || isGo || isTrip); $('logCard').classList.toggle('hide', !isLog);
+  $('cCard').classList.toggle('hide', isLog || isGo || isTrip); $('logCard').classList.toggle('hide', !isLog); renderFail(isLog);
   $('rActs').classList.toggle('hide', isLog || isGo || isTrip); $('rLock').classList.toggle('hide', isLog || isGo || isTrip);
   $('chkCard').classList.toggle('hide', MODE !== 'k'); $('repCard').classList.toggle('hide', MODE !== 'r');
   if (MODE === 'k') renderCheck(); if (MODE === 'r') renderReport();
@@ -841,11 +859,11 @@ function renderRoom() {
     const sent = shown.filter(s => s.logAt).length, onSent = onl.filter(s => s.onAt).length;
     const lateN = shown.filter(s => s.logAt && s.logLate).length, onLateN = onl.filter(s => s.onAt && s.onLate).length;
     $('logHint').innerHTML = `ไปแล้ว ส่งบันทึก <b>${sent}</b> จาก ${shown.length} คน` + (lateN ? ` (ส่งช้า ${lateN})` : '') + (onl.length ? ` · ไม่ได้ไป ส่งงานออนไลน์ <b>${onSent}</b> จาก ${onl.length} คน` + (onLateN ? ` (ส่งช้า ${onLateN})` : '') : '') + (exl.length ? ` · ไม่นับ ${exl.length} คน` : '')
-      + '<br>กำหนดส่ง 7 วันหลังวันเดินทาง · เลยกำหนดยังส่งได้ แต่บันทึกว่า ⏰ ส่งช้า (ยึดเวลาส่งครั้งแรก)';
+      + '<br>เลยกำหนดยังส่งได้ แต่บันทึกว่า ⏰ ส่งช้า (ยึดเวลาส่งครั้งแรก)';
     $('logList').innerHTML = (shown.length ? '<div class="hint" style="margin-top:8px;font-weight:700">🚌 ไปทัศนศึกษา (บันทึกพร้อมรูป)</div>' : '') + shown.map(s => `<div class="stu"><span class="no">${s.no}</span><span>${esc(s.name)}</span>
       <span class="lg ${s.logAt ? (s.logLate ? 'o' : 'y') : 'n'}">${s.logAt ? (s.logLate ? '⏰ ส่งช้า ' : '✓ ส่งแล้ว ') + esc(s.logAt) : 'ยังไม่ส่ง'}</span></div>`).join('')
       + ((onl.length || exl.length) ? '<div class="hint" style="margin-top:12px;font-weight:700">🌐 ไม่ได้ไป · งานศึกษาค้นคว้าออนไลน์</div>'
-      + '<div class="hint">นักเรียนที่ไม่ได้ไปทัศนศึกษา (ไม่ไป · ไม่อนุญาต · ขาด/ลาวันเดินทาง) ส่งงานศึกษาค้นคว้าออนไลน์แทน ภายใน 7 วันหลังวันเดินทาง</div>'
+      + '<div class="hint">นักเรียนที่ไม่ได้ไปทัศนศึกษา (ไม่ไป · ไม่อนุญาต · ขาด/ลาวันเดินทาง) ส่งงานศึกษาค้นคว้าออนไลน์แทน</div>'
       + (exOk ? (exOn ? '<div class="exinfo">✋ <b>โหมดแจ้งนักเรียนขาดเรียนนาน / ไม่มีตัวตน</b><ol style="margin:6px 0 0;padding-left:20px"><li>กดปุ่ม <b>"แจ้งว่าขาดเรียนนาน"</b> ใต้ชื่อนักเรียนคนนั้น</li><li>เลือกเหตุผล แล้วกดยืนยัน</li></ol><div style="margin-top:6px">ผลที่ได้: คนนั้นย้ายไปกลุ่ม "แจ้งแล้ว" ท้ายรายการ <b>ไม่ถูกนับในยอดค้างส่ง</b> และไม่ขึ้นในข้อความติดตามทาง LINE · ถ้านักเรียนกลับมาเรียน กด "↩ ยกเลิก" ได้ · ใช้เฉพาะงานออนไลน์ ไม่กระทบใบขออนุญาตหรือเช็กชื่อ</div><button class="exsw on" id="exSw">✓ เสร็จแล้ว ปิดโหมดแจ้ง</button></div>' : '<button class="exsw" id="exSw"><span class="exq">🙋 ในกลุ่มนี้มีนักเรียนแบบนี้ไหม?</span><span class="exl"><span>ขาดเรียนนาน</span><span>ไม่มีตัวตน</span><span>ออกกลางคัน</span><span>ย้ายโรงเรียน</span></span><u>👉 แตะที่นี่เพื่อแจ้ง</u><span class="exsub">แจ้งแล้ว ระบบจะไม่นับคนนั้นในยอดค้างส่ง ครูไม่ต้องตามงาน</span></button>') : '')
 + onl.map(s => `<div class="stu"><span class="no">${s.no}</span><span>${esc(s.name)} <span class="lg o">${esc(s.on)}</span></span>
       <span class="lg ${s.onAt ? (s.onLate ? 'o' : 'y') : 'n'}">${s.onAt ? (s.onLate ? '⏰ ส่งช้า ' : '✓ ส่งแล้ว ') + esc(s.onAt) : 'ยังไม่ส่ง'}</span>`
@@ -1199,10 +1217,19 @@ function drawDocs() {
   const lp = d.rooms.filter(r => r.pdf);
   $('docLogList').innerHTML = lp.length ? `<div class="hint">มีสมุดแล้ว ${lp.length} ห้อง</div>` + lp.map(r => docLink({ label: 'สมุดบันทึก ม.' + r.room + ' (ส่ง ' + r.sent + ' คน)', url: r.pdf, at: r.at })).join('') : '<div class="hint">ยังไม่มีสมุดที่สร้างไว้</div>';
   $('docOnList').innerHTML = d.online.length ? d.online.map(docLink).join('') : '<div class="hint">ยังไม่มีสมุดงานออนไลน์</div>';
+  const F = d.fail; $('docFail').classList.toggle('hide', !F);
+  if (F) {
+    opt('docFailArg', [['ทั้งหมด', 'ทุกชั้น']].concat(gs.map(g => ['ม.' + g, 'ม.' + g + ' (ค้าง ' + F.by[g].miss + ' คน' + (F.by[g].why ? ' · มีเหตุ ' + F.by[g].why : '') + (F.by[g].late ? ' · ส่งช้า ' + F.by[g].late : '') + ')'])));
+    $('docFailInfo').innerHTML = (F.badDate ? `<div style="padding:10px;border-radius:10px;background:#fdecea;color:#8c1d12;font-size:15px">⚠️ อ่านวันที่ “${esc(F.badDate)}” ไม่ออก แก้ในชีตตั้งค่าเป็นแบบ 30 ธันวาคม 2569</div>` : '')
+      + (F.draft ? `<div style="padding:10px;border-radius:10px;background:#fff6dc;color:#5c4400;font-size:15px">⏳ ยังไม่ครบกำหนด (${esc(F.due)}) ไฟล์ที่สร้างตอนนี้เป็น<b>ฉบับร่าง</b> อย่าเพิ่งนำส่ง</div>` : `<div class="hint">ครบกำหนดแล้วเมื่อ ${esc(F.due)}</div>` + (F.rooms ? F.wait.length
+        ? `<div style="margin-top:6px;padding:10px;border-radius:10px;background:#fff6dc;color:#5c4400;font-size:15px">ครูตรวจแล้ว <b>${F.rooms - F.wait.length} จาก ${F.rooms} ห้อง</b><br>ยังไม่ได้ตรวจ: ${F.wait.map(x => 'ม.' + esc(x)).join(', ')}</div><button class="btn sec w" id="failCp" style="margin-top:8px">📋 คัดลอกข้อความทวงครู</button>`
+        : '<div style="margin-top:6px;padding:10px;border-radius:10px;background:#e6f7ec;color:#14532d;font-size:15px">✅ ครูตรวจครบทุกห้องแล้ว สร้างไฟล์นำส่งได้</div>' : ''));
+    $('docFailList').innerHTML = F.files.length ? F.files.map(docLink).join('') : '<div class="hint">ยังไม่มีไฟล์ที่สร้างไว้</div>';
+  }
 }
 $('vDocs').addEventListener('click', e => {
   const b = e.target.closest('[data-mk]'); if (!b) return;
-  const kind = b.dataset.mk, arg = { register: 'docRegArg', log: 'docLogArg', online: 'docOnArg' }[kind], a = arg ? $(arg).value : '';
+  const kind = b.dataset.mk, arg = { register: 'docRegArg', log: 'docLogArg', online: 'docOnArg', fail: 'docFailArg' }[kind], a = arg ? $(arg).value : '';
   busyText('กำลังสร้างเอกสาร อาจใช้เวลา 1–5 นาที อย่าปิดหน้านี้...');
   call('makeDoc', [TOKEN, kind, a], d => { busyText('กำลังโหลด...'); DOCS = d; drawDocs(); const r = d.result || {};
     $('docRes').innerHTML = `<div class="card" style="border-color:#bfe0cc;background:#f4fbf6"><b>✅ ${esc(r.msg || 'เสร็จแล้ว')}</b>${(r.links || []).map(docLink).join('')}`
@@ -1298,8 +1325,9 @@ function regText() {
   out.push('', stamp);
   return out.join('\n');
 }
-$('regCp').onclick = () => {
-  const t = regText();
+$('regCp').onclick = () => copyBox(regText());
+$('docFail').addEventListener('click', e => { if (e.target.closest('#failCp')) copyBox(DOCS.fail.text); });
+function copyBox(t) {
   ask('<textarea class="cp" id="cpT" readonly>' + esc(t) + '</textarea><button class="btn w" id="cpBtn" style="margin-top:8px">📋 คัดลอกข้อความ</button><div class="hint" id="cpMsg" style="margin-top:6px">กดปุ่มด้านบน แล้วนำไปวางใน LINE</div>', null);
   $('mYes').textContent = 'ปิด';
   $('cpBtn').onclick = () => {
@@ -1309,7 +1337,7 @@ $('regCp').onclick = () => {
     if (done) return ok();
     try { navigator.clipboard.writeText(t).then(ok, () => { $('cpMsg').textContent = 'กดค้างที่ข้อความ แล้วเลือก "คัดลอก"'; }); } catch (e) { $('cpMsg').textContent = 'กดค้างที่ข้อความ แล้วเลือก "คัดลอก"'; }
   };
-};
+}
 function openReg() { call('getRegCheck', [TOKEN], d => { show('vReg'); drawReg(d); }); }
 function drawReg(d) {
   REG = d;
