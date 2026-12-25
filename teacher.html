@@ -283,6 +283,7 @@ textarea.cp{width:100%;min-height:220px;font:13px/1.4 monospace;padding:8px;bord
         <div class="swr"><span>④ รายงานครู (รูป+แบบประเมิน)</span><button class="btn sec" data-sw="report"></button></div>
         <div class="swr"><span>⑤ นักเรียนส่งบันทึกกิจกรรม</span><button class="btn sec" data-sw="log"></button></div>
         <div class="swr"><span>⑤ งานศึกษาค้นคว้าออนไลน์</span><button class="btn sec" data-sw="online"></button></div>
+        <div class="swr"><span>⑥ ให้นักเรียนแก้ มผ<br><small class="hint">เปิดตามกิจการ หลังพ้น 30 ธันวาคม</small></span><button class="btn sec" data-sw="fix"></button></div>
         <div class="hint">เลือกคันรถปิดเองตามกำหนด · ③ ④ ทำได้ตั้งแต่วันเดินทางของห้อง</div>
 </div>
       <div id="toolBox" class="hide"><div class="toolH">🧰 เครื่องมือหัวหน้ากิจกรรม</div>
@@ -530,8 +531,10 @@ $('lBtn').onclick = () => {
 };
 $('lId').addEventListener('keydown', e => { if (e.key === 'Enter') $('lBtn').click(); });
 function swShow(sw) { document.querySelectorAll('#swBox [data-sw]').forEach(b => { const on = !!sw[b.dataset.sw]; b.textContent = on ? '🟢 เปิดอยู่' : '⚪ ปิดอยู่'; b.classList.toggle('on', on); b.dataset.on = on ? '1' : ''; }); }
-$('swBox').onclick = e => { const b = e.target.closest('[data-sw]'); if (!b) return; const on = !b.dataset.on, nm = { go: 'การแก้รายชื่อผู้ไป', consent: 'การบันทึกใบขออนุญาตผู้ปกครอง', check: 'การเช็กชื่อขึ้นรถ', report: 'การรายงานของครู (รูป+แบบประเมิน)', log: 'การส่งบันทึกกิจกรรมของนักเรียน', online: 'งานศึกษาค้นคว้าออนไลน์' }[b.dataset.sw];
-  ask(`${on ? 'เปิด' : 'ปิด'}${nm} ?<br><span class="hint">${on ? 'ครู/นักเรียนบันทึกได้ทันที' : 'ข้อมูลที่บันทึกไว้ไม่หาย · ระหว่างปิดดูได้อย่างเดียว'}</span>`, () =>
+$('swBox').onclick = e => { const b = e.target.closest('[data-sw]'); if (!b) return; const on = !b.dataset.on, nm = { go: 'การแก้รายชื่อผู้ไป', consent: 'การบันทึกใบขออนุญาตผู้ปกครอง', check: 'การเช็กชื่อขึ้นรถ', report: 'การรายงานของครู (รูป+แบบประเมิน)', log: 'การส่งบันทึกกิจกรรมของนักเรียน', online: 'งานศึกษาค้นคว้าออนไลน์', fix: 'ให้นักเรียนแก้ มผ' }[b.dataset.sw];
+  const NT = (window.TOUR_CONFIG || {}).NOTICE;
+  if (b.dataset.sw === 'fix' && on && NT && Date.now() <= Date.parse(NT.until)) return ask('ยังเปิดไม่ได้ ต้องพ้นกำหนดส่งวันที่ 30 ธันวาคมก่อน', null);
+  ask(`${on ? 'เปิด' : 'ปิด'}${nm} ?<br><span class="hint">${on ? (b.dataset.sw === 'fix' ? 'นักเรียนที่ติดจะทำงานแก้ได้ทันที · ออกรายชื่อส่งกิจการให้เสร็จก่อนเปิด' : 'ครู/นักเรียนบันทึกได้ทันที') : 'ข้อมูลที่บันทึกไว้ไม่หาย · ระหว่างปิดดูได้อย่างเดียว'}</span>`, () =>
     call('setSwitch', [TOKEN, b.dataset.sw, on], sw => { if (HOME) HOME.sw = sw; swShow(sw); })); };
 let PWL = null;
 function rsPick(n) { const t = (PWL || []).find(x => x.name === n); $('rsName').value = n; $('rsList').classList.add('hide');
@@ -1248,10 +1251,9 @@ function drawDocs() {
         : '<div style="margin-top:6px;padding:10px;border-radius:10px;background:#e6f7ec;color:#14532d;font-size:15px">✅ ครูตรวจครบทุกห้องแล้ว สร้างไฟล์นำส่งได้</div>' : ''));
     $('docFailList').innerHTML = F.files.length ? F.files.map(docLink).join('') : '<div class="hint">ยังไม่มีไฟล์ที่สร้างไว้</div>';
     const nl = gs.reduce((a, g) => a + F.by[g].late, 0); $('docFix').classList.toggle('hide', F.draft);
-    $('docFix').innerHTML = `<b>🔧 แก้ มผ</b><div class="hint">${F.fix ? '🟢 เปิดอยู่' + (F.fixDue ? ' ถึง ' + nbT(F.fixDue) : '') + '<br>นักเรียนกรอกรหัสในหน้าเดิม แล้วทำแบบออนไลน์' : '⚪ ปิดอยู่<br>กิจการเปิดให้แก้เมื่อไหร่ กดเปิดตามได้เลย'}</div>
+    $('docFix').innerHTML = `<b>🔧 แก้ มผ</b><div class="hint">${F.fix ? '🟢 เปิดอยู่' + (F.fixDue ? ' ถึง ' + nbT(F.fixDue) : '') + '<br>นักเรียนกรอกรหัสในหน้าเดิม แล้วทำแบบออนไลน์' : '⚪ ปิดอยู่'}<br>เปิดหรือปิดที่หน้าหลัก หัวข้อ ⚙️ เปิด/ปิดการบันทึก ข้อ ⑥</div>
       ${F.fix || nl ? (() => { const s = k => (F.fx || []).reduce((a, x) => a + x[k], 0); return `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;text-align:center">${[['none', 'ยังไม่ส่ง', '#fee2e2', '#991b1b'], ['wait', 'รอตรวจ', '#fff1c2', '#5c3a00'], ['redo', 'ให้แก้ไข', '#ede9fe', '#4c1d95'], ['ok', 'ผ่าน', '#dcfce7', '#14532d']].map(k => `<div style="background:${k[2]};color:${k[3]};border-radius:12px;padding:8px 2px;font-size:13.5px"><b style="display:block;font-size:20px">${s(k[0])}</b>${k[1]}</div>`).join('')}</div>`; })() : ''}
-      ${F.fixText ? '<button class="btn sec w" id="fixCp" style="margin-top:8px">📋 คัดลอกข้อความทวงแก้ มผ</button>' : ''}
-      <button class="btn ${F.fix ? 'sec' : ''} w" id="fixSw" style="margin-top:8px">${F.fix ? 'ปิดรับแก้ มผ' : 'เปิดให้แก้ มผ'}</button>`
+      ${F.fixText ? '<button class="btn sec w" id="fixCp" style="margin-top:8px">📋 คัดลอกข้อความทวงแก้ มผ</button>' : ''}`
       + (nl ? '<button class="btn w" data-mk="fixed" style="margin-top:8px">สร้างรายชื่อที่แก้ผ่านแล้ว</button><div class="hint">ใช้ชั้นที่เลือกไว้ด้านบน</div>' : '');
   }
 }
@@ -1354,9 +1356,7 @@ function regText() {
   return out.join('\n');
 }
 $('regCp').onclick = () => copyBox(regText());
-$('docFail').addEventListener('click', e => { if (e.target.closest('#failCp')) return copyBox(DOCS.fail.text); if (e.target.closest('#fixCp')) return copyBox(DOCS.fail.fixText);
-  if (!e.target.closest('#fixSw')) return; const on = !DOCS.fail.fix;
-  ask(on ? '<b>เปิดให้แก้ มผ ?</b><br>นักเรียนที่ติดจะทำงานแก้ได้ทันที<br><span class="hint">ออกรายชื่อส่งกิจการให้เสร็จก่อนเปิด</span>' : '<b>ปิดรับแก้ มผ ?</b><br><span class="hint">งานที่ส่งแก้แล้วไม่หาย</span>', () => call('setSwitch', [TOKEN, 'fix', on], () => call('getDocsInfo', [TOKEN], d => { DOCS = d; drawDocs(); }))); });
+$('docFail').addEventListener('click', e => { if (e.target.closest('#failCp')) return copyBox(DOCS.fail.text); if (e.target.closest('#fixCp')) return copyBox(DOCS.fail.fixText); });
 function copyBox(t) {
   ask('<textarea class="cp" id="cpT" readonly>' + esc(t) + '</textarea><button class="btn w" id="cpBtn" style="margin-top:8px">📋 คัดลอกข้อความ</button><div class="hint" id="cpMsg" style="margin-top:6px">กดปุ่มด้านบน แล้วนำไปวางใน LINE</div>', null);
   $('mYes').textContent = 'ปิด';
