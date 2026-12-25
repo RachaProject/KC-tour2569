@@ -76,6 +76,7 @@ footer{color:var(--mut);font-size:13.5px;margin-top:16px}
 <body>
 <header><div class="in"><small id="sch">โรงเรียนกุดชุมวิทยาคม</small><h1>ระบบทัศนศึกษา ปีการศึกษา 2569</h1><small id="ttl"></small></div></header>
 <main>
+  <a id="ntc" class="hide" href="student.html" style="display:block;margin:0 0 14px;padding:14px 18px;border-radius:18px;background:#fff1c2;color:#5c3a00;text-decoration:none;text-align:center;line-height:1.55;box-shadow:var(--sh1)"><span id="ntcT" style="font-size:16px"></span><b id="ntcB" style="display:block;font-size:21px;color:#9a3412"></b><span style="font-size:14px">แตะที่นี่เพื่อส่งงาน</span></a>
   <div class="go">
     <a id="aStu" href="student.html"><span class="ic">📒</span><span><b>นักเรียน</b><span>ส่งบันทึกการเข้าร่วมกิจกรรม (รูป + สิ่งที่ได้เรียนรู้) · ไม่ได้ไป: ส่งงานศึกษาค้นคว้าออนไลน์</span></span></a>
     <a href="teacher.html"><span class="ic">🧑‍🏫</span><span><b>ครู</b><span>ยืนยันผู้ไป · ใบขออนุญาต · เช็กชื่อขึ้นรถ · รายงานครู · ติดตามนักเรียน · คัดลอกไป LINE</span></span></a>
@@ -98,6 +99,8 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 const pct = (a, b) => b ? Math.min(100, a / b * 100) : 0;
 const sum = (a, k) => a.reduce((s, x) => s + x[k], 0);
 const open = {};
+const NT = (window.TOUR_CONFIG || {}).NOTICE;
+if (NT && NT.text && Date.now() <= Date.parse(NT.until)) { $('ntcT').textContent = '📢 ' + NT.text; $('ntcB').textContent = NT.big; $('ntc').classList.remove('hide'); document.querySelector('.go').style.marginTop = '0'; }
 function draw(d) {
   $('ttl').textContent = d.title || ''; $('sch').textContent = d.school || '';
   const R = d.rooms, grades = [...new Set(R.map(r => r.room.split('/')[0]))];
